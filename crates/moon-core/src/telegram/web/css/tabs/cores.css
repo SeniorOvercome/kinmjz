@@ -1,0 +1,176 @@
+/* The Cores tab: core rows, their coins, status and a core's detail screen.
+   Loaded in the order index.html lists (assets.rs ASSETS): equal rules in a later sheet win,
+   so a rule moves to another sheet only if no earlier rule it could meet changes order. */
+
+/* Keep the status line as wide as the name and balance combined. */
+.core-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--sp-0-5) var(--sp-2);
+    align-items: start;
+    cursor: pointer;
+}
+
+.core-row .dot {
+    margin-top: var(--sp-1-5);
+}
+
+.core-row .row-chev {
+    grid-column: 3;
+    grid-row: 1;
+    color: var(--hint);
+    font-size: var(--fs-chevron);
+    line-height: 1;
+}
+
+.core-top {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-1);
+}
+
+.core-row .core-name,
+.core-detail .core-name {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+.core-balance {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: var(--sp-1);
+    max-width: 55%;
+    overflow-wrap: anywhere;
+}
+
+.core-row .balance-figure {
+    font-size: var(--fs-caption);
+}
+
+.coin-chev {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: var(--tap);
+    height: var(--tap);
+    margin: 0;
+    padding: 0;
+    color: var(--hint);
+    font-size: var(--fs-lead);
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.coin-chev:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+    border-radius: var(--r-ctl);
+}
+
+.coin-list {
+    padding: 0 var(--sp-3) var(--sp-2) var(--coin-list-indent);
+}
+
+.coin-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    min-height: calc(32 * var(--px));
+}
+
+.coin-row .coin-id {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    gap: var(--sp-2);
+}
+
+.coin-row .name {
+    flex: none;
+}
+
+.coin-row .coin-qty {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--hint);
+}
+
+.coin-row .balance-figure,
+.coin-row .hint {
+    margin-left: auto;
+    flex: none;
+}
+
+.coin-unpriced {
+    color: var(--hint);
+}
+
+.coin-stale {
+    opacity: 0.55;
+}
+
+.core-sub {
+    grid-column: 2 / -1;
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.core-sub span {
+    display: inline-block;
+    max-width: 100%;
+}
+
+.trading-off {
+    color: var(--warn);
+}
+
+.detail-back {
+    display: block;
+    min-width: var(--tap);
+    margin: var(--sp-2) var(--sp-4) 0;
+    padding: 0;
+}
+
+.detail-switch {
+    min-height: var(--tap);
+}
+
+.detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+}
+
+/* Full-width, sentence-case action button of the core detail screen. */
+.action-btn {
+    width: 100%;
+    min-height: var(--tap);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--card);
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: 500;
+}
+
+.action-btn.cmd-danger {
+    border-color: var(--neg);
+    color: var(--neg);
+}
+
+.action-btn:disabled {
+    opacity: .6;
+}

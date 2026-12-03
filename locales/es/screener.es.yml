@@ -1,0 +1,112 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# Screener window with a Moonbot-style coin table.
+# Column headers (Vol./ASK/Funding/…) are Moonbot domain tokens and remain untranslated in code.
+_version: 1
+
+screener.core_group_one: "%{n} núcleo"
+screener.core_group_few: "%{n} núcleos"
+screener.core_group_many: "%{n} núcleos"
+screener.core_group_more_one: "%{n} más"
+screener.core_group_more_few: "%{n} más"
+screener.core_group_more_many: "%{n} más"
+screener.footer_cores_one: "%{n} núcleo"
+screener.footer_cores_few: "%{n} núcleos"
+screener.footer_cores_many: "%{n} núcleos"
+screener.empty_query_and_vol: "No hay monedas que coincidan con «%{query}» (Vol. desde %{vol})"
+screener.empty_vol_filter: "No hay monedas con Vol. desde %{vol} — borra el filtro"
+
+screener.window_title: "MoonTerminal — Screener"
+# Three different reasons the coin table can be empty, three different sentences. `screener.empty`
+# is the only one that asks for an action, so it is reserved for the only case where that action
+# helps: no core is connected at all. A connected core that has not published a book yet gets
+# `screener.empty_no_data`, and a core hidden by the workspace preset gets the shared
+# `workspace.scope.all_hidden` instead of either.
+screener.empty: "Sin datos de mercado — conecta un núcleo"
+screener.empty_no_data: "Aún no se han recibido datos de mercado"
+# A fourth: rows WERE published and the bottom bar's controls — the Type and Listed lists, a text
+# or volume filter — left none of them.
+screener.empty_filtered: "Ninguna fila coincide con los filtros actuales"
+# The cores ticked in the selector are all away: switched off, hidden, or still connecting. `%{all}`
+# is `screener.all_cores`, the selector's first row.
+screener.empty_cores_away: "Los núcleos marcados no están conectados o están ocultos. Marca otros abajo o «%{all}»"
+# A fifth: the Listed list emptied the table while its answers are still on their way — the
+# cores connected under a minute ago. `%{n}` is the whole seconds left; `Listed` is the column's
+# title and stays as it is.
+screener.listed_collecting: "Listed aún se está recopilando: quedan %{n} s"
+screener.coins: "monedas"
+screener.all_cores: "Todos los núcleos"
+screener.cores_n: "Núcleos: %{n}"
+screener.columns: "Columnas"
+screener.filters: "Filtros"
+# The cross-listing column and the list that filters it. The three values are Moonbot's own words for its
+# `ListedType` strategy filter and stay English in the filter menu.
+screener.listed_both: "Both"
+screener.listed_spot_only: "Spot Only"
+screener.listed_futures_only: "Futures Only"
+
+# Short localized captions for Type and Listed cells.
+screener.kind_short_spot: "Cont."
+screener.kind_short_futures: "Futu."
+screener.kind_short_quarterly: "Trim."
+screener.listed_short_both: "Ambos"
+screener.listed_short_spot_only: "Cont."
+screener.listed_short_futures_only: "Futu."
+screener.default_view: "Vista predeterminada"
+screener.rows_per_core: "Una fila por núcleo"
+screener.remember_selection: "Recordar la selección"
+screener.remember_selection_tip: "Los filtros de la pestaña «%{tab}» vuelven cuando el Screener se abre de nuevo y tras reiniciar el terminal: núcleos, Type, Listed, moneda y volumen"
+# The row menu's copy entries (#1164): every listed coin, or those from the top of the current sort
+# through the clicked row, as one comma-separated line. The menu shows the count; %{n} in the toast
+# is that count.
+screener.copy_coins_on_screen: "Copiar monedas en pantalla"
+screener.copy_coins_through_row: "Copiar monedas hasta esta fila"
+screener.coins_copied: "Monedas copiadas: %{n}"
+screener.d72h_compact_tip: "Datos de un núcleo Compact: guarda unas 25 h de velas, así que aquí es el movimiento de unas 25 h, no de 72"
+# The window's tabs. The second is the word the auto-figure levels go by (`auto_figures.kind.swing`).
+screener.tab.coin: "Monedas"
+screener.tab.level: "Niveles"
+screener.level.exchange: "Exchange"
+screener.level.all_exchanges: "Todos"
+screener.level.exchange_away: "sin conexión"
+screener.level.sort: "Orden"
+screener.level.sort_level: "Cerca de un nivel"
+screener.level.sort_volume: "Volumen 24h"
+screener.level.sort_range_24h: "Rango 24h"
+screener.level.sort_range_1h: "Rango 1h"
+# The list's events are named by `auto_figures.event.*`.
+screener.level.event: "Evento"
+screener.level.any_event: "cualquiera"
+screener.level.event_nowhere: "Ahora ninguna de las monedas entre las que se elige muestra «%{event}». Los eventos se ven en barras cerradas, y la búsqueda se hace una vez por minuto"
+screener.level.event_no_history: "Aún no hay dónde buscar «%{event}»: las monedas tienen poco historial en el marco temporal elegido. Se acumula mientras el terminal funciona"
+screener.level.event_no_rows: "«%{event}» no tiene por qué buscar: ninguna fila de figuras automáticas tiene la marca %{mark}"
+screener.level.event_no_kind: "La compresión no tiene por qué buscar: entre las figuras automáticas no hay una fila «%{row}» con la marca %{mark}. Se puede añadir con el botón de figuras automáticas de arriba"
+screener.level.min_volume: "Volumen mín. 24h"
+screener.level.any_volume: "cualquiera"
+screener.level.most_volatile: "Más volátiles"
+screener.level.most_volatile_tip: "Entre cuántas de las monedas más volátiles en 24 horas elegir. 0: todas"
+screener.level.scanning: "Buscando monedas cerca de sus niveles…"
+screener.level.nothing: "Ninguna moneda cumple el exchange y el volumen elegidos arriba"
+screener.level.no_rows: "«Cerca de un nivel» no tiene por qué buscar: ninguna fila de figuras automáticas tiene la marca %{mark}. Las monedas van por volumen"
+screener.level.no_exchanges: "Aún no hay ningún exchange conectado"
+screener.level.no_candles: "Aún no hay velas"
+screener.level.grid: "Cuadrícula"
+screener.level.volume_bars: "Barras de volumen"
+screener.level.figures: "Figuras automáticas: las líneas por las que se eligen las monedas"
+screener.level.change_tip: "Cambio del precio en 24 horas"
+screener.level.distance_tip: "Hasta el nivel más cercano: en porcentaje del precio y en ATR, el rango medio de una barra"
+# An alert set from a cell of the grid, and the frame that blinks when a coin comes into it.
+screener.level.alert_tip: "Poner una alerta en el nivel, %{price}"
+screener.level.alert_set: "Ya hay una alerta en %{price}. Arrastra la línea para moverla, quítala con un clic derecho en ella"
+screener.level.alert_place: "Alerta en %{price}"
+screener.level.alert_remove: "Eliminar la alerta en %{price}"
+screener.level.arrival_flash: "%{tab}: marco parpadeante en la moneda nueva"
+screener.level.arrival_flash_tip: "Cuando la búsqueda pone otra moneda en la cuadrícula, su gráfico parpadea un momento, como uno recién abierto"
+# The gear's popup. Its first section is what a click on a coin opens; the four answers finish the
+# title's sentence.
+screener.settings.title: "Ajustes del Screener"
+screener.open.title: "Un clic en una moneda abre"
+screener.open.coin: "Solo esa moneda"
+screener.open.pair: "Sus futuros y su spot en el mismo exchange"
+screener.open.all: "La moneda en todos los exchanges conectados"
+screener.open.ticked: "La moneda en los exchanges marcados"
+screener.open.no_exchanges: "Aún no hay ningún exchange conectado"

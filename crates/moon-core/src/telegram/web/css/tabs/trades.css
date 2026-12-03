@@ -1,0 +1,71 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* The closed trades pane, names that wrap by part, and list captions.
+   Loaded in the order index.html lists (assets.rs ASSETS): equal rules in a later sheet win,
+   so a rule moves to another sheet only if no earlier rule it could meet changes order. */
+
+/* Closed trades: tap a row for the detail sheet. */
+.trade-row {
+    display: flex;
+    /* A wrapped core name grows downward; the profit stays level with the coin line. */
+    align-items: flex-start;
+    gap: var(--sp-2);
+    cursor: pointer;
+}
+
+.trade-result {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 46%;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Coin, chart glyph and side badge sit together at the left of a trade row's first line. */
+.trade-row .order-top {
+    flex-wrap: wrap;
+    gap: var(--sp-1-5);
+    justify-content: flex-start;
+}
+
+.trade-row .order-top .name {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* A dated close can move below the percentage without squeezing the ticker. */
+.trade-result .fine {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    white-space: pre-wrap;
+}
+
+/* The sheet and the list show the core name in full. */
+.trade-meta,
+.trade-row-meta {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.35;
+}
+
+/* One part of a name between its separators wraps as a unit while it fits a line. */
+.name-part {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.trade-when {
+    white-space: nowrap;
+}
+
+/* A small caption above a list, e.g. how many trades it shows. */
+.list-caption {
+    margin: 0 var(--sp-4) var(--sp-2);
+    color: var(--hint);
+    font-size: var(--fs-caption);
+}

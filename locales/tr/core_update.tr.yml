@@ -1,0 +1,125 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+# Core Status panel: per-core update-queue phase badges/tooltips and the fleet-wide footer
+# counters. Separate from `update.yml`, which is the TERMINAL's own self-update namespace.
+_version: 1
+
+# --- Per-core phase, shown as a badge beside the reported build and as its hover text ---
+core_update.phase.queued: "Kuyrukta"
+core_update.phase.held: "Bekliyor — hat meşgul"
+core_update.phase.sent: "Komut gönderildi"
+core_update.phase.waiting: "Çekirdeğin başlaması bekleniyor"
+core_update.phase.succeeded: "Güncellendi"
+core_update.phase.unchanged: "Sürüm değişmedi"
+core_update.phase.other_build: "Farklı derleme yüklendi: %{expected} yerine %{got}"
+core_update.phase.failed.not_sent: "Komut gönderilemedi"
+core_update.phase.failed.never_dropped: "Çekirdek güncelleme için bağlantıyı kesmedi"
+core_update.phase.failed.not_ready: "Güncellemeyi almak için zamanında çevrimiçi olmadı"
+core_update.phase.failed.timeout: "Güncellemeden sonra dönmedi — zaman aşımı"
+core_update.phase.failed.gone: "Çekirdeğin adresi artık bilinmiyor"
+core_update.phase.failed.abandoned: "Uygulama kapanınca bırakıldı"
+core_update.phase.failed.rejected: "Çekirdek istenen sürüm adını reddetti"
+core_update.phase.failed.core_error: "Çekirdek bir güncelleme hatası bildirdi"
+core_update.phase.failed.core_error_text: "Çekirdekte güncelleme başarısız: %{error}"
+core_update.phase.updated_to: "%{version} sürümüne güncellendi"
+
+# --- Addressed update (MoonBot 7.73 N6+): the stage the core reports for this request ---
+core_update.stage.requested: "İstek gönderildi"
+core_update.stage.downloading: "Sürüm indiriliyor"
+core_update.stage.preparing: "Güncelleme hazırlanıyor"
+core_update.stage.closing: "Çekirdek kapanıyor"
+core_update.stage.package_ready: "Paket hazır"
+
+# --- Unverified: the update finished but the terminal could not confirm the returned build ---
+core_update.phase.unverified.unavailable: "Sürüm doğrulanmadı — yeniden bağlanma yok"
+core_update.phase.unverified.timeout: "Sürüm doğrulanmadı — çekirdek zamanında dönmedi"
+
+# --- Fleet-wide footer counters, drawn only while a campaign is active ---
+core_update.summary.updating: "güncelleniyor"
+core_update.summary.queued: "kuyrukta"
+core_update.summary.failed: "başarısız"
+
+# --- Updates list (Core Status "Updates" mode): columns, empty state, target wording ---
+core_update.col.time: "Saat"
+core_update.col.core: "Çekirdek"
+core_update.col.server: "Sunucu"
+core_update.col.from_to: "Eski → yeni"
+core_update.col.target: "Hedef"
+core_update.col.outcome: "Sonuç"
+core_update.col.duration: "Süre"
+core_update.list_empty: "Güncelleme geçmişi yok"
+core_update.target.release: "Yayın"
+core_update.target.named: "Beta %{name}"
+# --- Hover-revealed row/server update control (shared control, controls/core_update) ---
+core_update.row.action: "Bu çekirdeği yayın sürümüne güncelle"
+core_update.server.action_one: "Bu sunucudaki %{n} çekirdeği yayın sürümüne güncelle"
+core_update.server.action_few: "Bu sunucudaki %{n} çekirdeği yayın sürümüne güncelle"
+core_update.server.action_many: "Bu sunucudaki %{n} çekirdeği yayın sürümüne güncelle"
+core_update.retry: "Güncellemeyi yeniden dene"
+core_update.skipped_offline: "%{n} çevrimdışı"
+core_update.skipped_already_one: "%{n} zaten güncelleniyor"
+core_update.skipped_already_few: "%{n} zaten güncelleniyor"
+core_update.skipped_already_many: "%{n} zaten güncelleniyor"
+core_update.skipped_current: "%{n} zaten bu sürümde"
+# A release press replaces a lettered (test) build; builds lists the distinct letters.
+core_update.release_replaces_test_one: "%{n} çekirdek %{builds} test sürümünde — yayın sürümü onun yerini alır"
+core_update.release_replaces_test_few: "%{n} çekirdek %{builds} test sürümünde — yayın sürümü onun yerini alır"
+core_update.release_replaces_test_many: "%{n} çekirdek %{builds} test sürümünde — yayın sürümü onun yerini alır"
+# A press that queued nothing at all; reasons joins the skipped_* phrases above.
+core_update.notice.none: "Kuyruğa hiçbir şey eklenmedi: %{reasons}."
+core_update.notice.partial: "Kuyruğa alınan: %{n}; atlanan: %{reasons}."
+# --- Footer fleet-wide bulk actions and their single shared confirm ---
+core_update.fleet.all: "Tümünü yayın sürümüne güncelle"
+core_update.fleet.behind_none: "Hiçbir çekirdek kendisi için daha yeni bir yayın indirmedi"
+core_update.fleet.behind_blocked: "Geride kalanlar zaten güncelleniyor, çevrimdışı veya seçili değil"
+core_update.fleet.named: "Bir sürüme…"
+core_update.confirm.title: "Çekirdekleri güncelle"
+# The question is composed: cores and servers are the counted phrases below.
+core_update.confirm.cores_one: "%{n} çekirdek"
+core_update.confirm.cores_few: "%{n} çekirdek"
+core_update.confirm.cores_many: "%{n} çekirdek"
+core_update.confirm.servers_one: "%{n} sunucudaki"
+core_update.confirm.servers_few: "%{n} sunucudaki"
+core_update.confirm.servers_many: "%{n} sunucudaki"
+core_update.confirm.q_release: "%{servers} %{cores} yayın sürümüne güncellensin mi?"
+core_update.confirm.q_named: "%{servers} %{cores} aşağıda yazılan sürüme güncellensin mi?"
+core_update.confirm.lanes: "Güncellemeler sunucular arasında paralel gider — sunucu başına aynı anda en fazla bir çekirdek."
+core_update.confirm.release_what: "Her çekirdek kendi yayınını kurar — indirilmiş olanı veya kendisinin indireceğini; bu sayfadaki en yeni derlemeyi veya test derlemesini değil."
+# --- Row context menu: the ordinary release update, and the named beta/test build one level
+# deeper (a free-text prompt -- MoonProto has no list of available builds to offer) ---
+core_update.menu.release: "Yayın sürümüne güncelle"
+core_update.menu.named: "Adlı bir sürüme güncelle…"
+core_update.menu.named_prompt: "%{core} için sürüm adı:"
+core_update.menu.release_n_one: "%{n} çekirdeği yayın sürümüne güncelle"
+core_update.menu.release_n_few: "%{n} çekirdeği yayın sürümüne güncelle"
+core_update.menu.release_n_many: "%{n} çekirdeği yayın sürümüne güncelle"
+core_update.menu.named_n_one: "%{n} çekirdeği adlı bir sürüme güncelle…"
+core_update.menu.named_n_few: "%{n} çekirdeği adlı bir sürüme güncelle…"
+core_update.menu.named_n_many: "%{n} çekirdeği adlı bir sürüme güncelle…"
+core_update.menu.named_prompt_n_one: "%{n} çekirdek için sürüm adı:"
+core_update.menu.named_prompt_n_few: "%{n} çekirdek için sürüm adı:"
+core_update.menu.named_prompt_n_many: "%{n} çekirdek için sürüm adı:"
+core_update.confirm.named_prompt: "Sürüm adı:"
+# The placeholder is the bare example name; the hint under the field spells out every form.
+core_update.menu.named_ph: "MoonBot-F8"
+core_update.menu.named_hint: "Üç biçimden herhangi biri olur:"
+core_update.menu.named_hint_all: "%{all} burada çekirdek eklemez: yalnızca bu penceredeki çekirdekler güncellenir."
+# The latest test build a 7.73 N8+ core reports, offered beside the build-name field.
+core_update.test_build.latest: "Son test sürümü:"
+core_update.test_build.fill_tip: "%{name} değerini alana yaz"
+core_update.test_build.checking: "Çekirdek test sürümünü kontrol ediyor…"
+core_update.test_build.failed: "Test sürümü kontrol edilemedi: %{error}"
+core_update.test_build.failed_bare: "Test sürümü kontrol edilemedi"
+core_update.test_build.none_new: "Yeni test sürümü yok"
+core_update.test_build.check_now: "Şimdi kontrol et"
+core_update.test_build.check_tip: "Çekirdek saatte bir kendisi kontrol eder. Bu düğme şimdi kontrol etmesini ister; hiçbir şey indirilmez veya kurulmaz."
+core_update.menu.unavailable: "Kullanılamaz — çekirdek hazır değil veya zaten güncelleniyor"
+# --- A release asked for by its number (7.74) in the build field ---
+core_update.phase.failed.version_not_found: "Çekirdek %{name} sürümünü MoonBot sunucusunda bulamadı"
+core_update.phase.failed.version_not_found_bare: "Çekirdek bu sürümü MoonBot sunucusunda bulamadı"
+core_update.phase.failed.already_on_release: "Çekirdek zaten %{running} çalıştırıyor, %{wanted} sürümünden eski değil: eski bir sürüm kurulamaz, MoonBot yalnızca güncel olanı tutar"
+core_update.phase.failed.release_not_prepared: "Çekirdekte %{wanted} sürüm paketi hazır değil; hazır olan: %{prepared}. «Yayın sürümüne güncelle» seçeneğini kullanın"
+core_update.phase.prepared_none: "yok"
+core_update.phase.failed.wrong_release: "Çekirdek güncellendi, ancak %{wanted} yerine %{landed} sürümüne"
+core_update.target.release_version: "Kararlı sürüm %{version}"
+core_update.menu.release_hint: "Ya da numarasıyla bir kararlı sürüm:"
+core_update.menu.release_only_current: "Yalnızca güncel kararlı sürüm kurulabilir: MoonBot eskilerini tutmaz."

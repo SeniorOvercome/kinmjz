@@ -1,0 +1,78 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# A core on this computer: its card in Settings, questions and failures.
+_version: 1
+
+# --- Names a new core gets ---
+local_core.name_demo: "Demo"
+
+# --- The core card ---
+local_core.here: "En este equipo"
+local_core.here_hint: "Funciona como servicio de este equipo."
+local_core.state.running: "Funciona"
+local_core.state.stopped: "Detenido"
+local_core.state.silent: "Iniciado, aún no responde"
+local_core.state.starting: "Iniciando…"
+local_core.state.stopping: "Deteniendo…"
+local_core.state.restarting: "Reiniciando…"
+local_core.state.removing: "Eliminando el núcleo…"
+local_core.start: "Iniciar"
+local_core.stop: "Detener…"
+
+# --- Questions before a stop and a removal ---
+local_core.ask_stop.title: "¿Detener el núcleo «%{name}»?"
+local_core.ask_stop.body: "El núcleo cancela sus órdenes de entrada y se cierra. Las estrategias no funcionan hasta que lo vuelvas a iniciar o reinicies el ordenador."
+local_core.ask_stop.confirm: "Detener"
+local_core.ask_remove.body: "El núcleo «%{name}» se detiene y se elimina de este equipo con sus ajustes, claves de exchange e historial de operaciones. No se pueden recuperar. Los informes del terminal se mantienen."
+local_core.holds.positions: "Posiciones abiertas: %{n} (%{coins}). Sin el núcleo nadie las vigila."
+local_core.holds.orders: "Órdenes activas: %{n}."
+local_core.holds.unknown: "El terminal no está conectado al núcleo y no ve si tiene posiciones u órdenes."
+
+# --- A core moved to a server, which must not start with the computer ---
+local_core.left.autostart: "El núcleo de %{folder} sigue arrancando con el equipo: %{reason}"
+
+# --- What did not work, and what to do next ---
+local_core.failed.start: "El núcleo no se inició"
+local_core.failed.stop: "El núcleo no se detuvo"
+local_core.failed.remove: "El núcleo no se eliminó"
+local_core.failed.stops: "El ajuste no se cambió"
+local_core.error.unsupported: "Un núcleo en este equipo requiere Windows o Linux."
+local_core.error.declined: "No se dio el permiso de administrador, así que no se cambió nada."
+local_core.error.no_prompt: "Esta sesión no tiene un programa que pida la contraseña de administrador (un agente de polkit). Hazlo desde una sesión de escritorio."
+local_core.unfit.processor: "El núcleo de Moonbot para Linux requiere un procesador x86-64; este equipo tiene %{found}."
+local_core.unfit.glibc: "El núcleo de Moonbot para Linux requiere glibc 2.38 o posterior (Ubuntu 24.04, Debian 13 o más recientes); este equipo tiene %{found}."
+local_core.unfit.no_glibc: "El núcleo de Moonbot para Linux requiere glibc 2.38 o posterior (Ubuntu 24.04, Debian 13 o más recientes); este sistema no tiene glibc."
+local_core.unfit.no_systemd: "El núcleo de Moonbot para Linux funciona como servicio de systemd, como en un servidor, y este sistema no tiene systemd."
+local_core.unfit.no_pkexec: "La instalación pide la contraseña de administrador mediante pkexec, y este sistema no lo tiene. Instala el paquete polkit."
+local_core.error.download: "El núcleo no se descargó. Revisa la conexión a internet e inténtalo de nuevo. (%{reason})"
+local_core.error.package: "El archivo del núcleo está dañado. Inténtalo de nuevo; si no ayuda, actualiza el terminal."
+local_core.error.disk_full: "El disco está lleno. Libera espacio e inténtalo de nuevo."
+local_core.error.blocked: "El antivirus o la protección de Windows bloqueó MoonBot.exe. Permítelo allí e inténtalo de nuevo."
+local_core.error.blocked_linux: "Falta el programa del núcleo, MoonBot, o no puede ejecutarse desde su carpeta. Elimina el núcleo e instálalo de nuevo."
+local_core.error.no_port: "No hay puerto libre para el núcleo (UDP 5101–5199). Cierra los programas que no necesites e inténtalo de nuevo."
+local_core.error.port_taken: "Otro programa ocupa el puerto %{port}. Inténtalo de nuevo: el núcleo tomará otro puerto."
+local_core.error.config: "El núcleo no pudo abrir sus ajustes y se cerró. Elimínalo e instálalo de nuevo."
+local_core.error.exited: "El núcleo se cerró justo después de iniciarse (código %{code}). Inténtalo de nuevo; si no ayuda, elimínalo e instálalo otra vez."
+local_core.error.not_listening: "El núcleo está en marcha, pero aún no responde. Espera un minuto e inténtalo de nuevo."
+local_core.error.still_running: "El núcleo aún se está cerrando. Espera un minuto e inténtalo de nuevo."
+local_core.error.out_of_reach: "Otro usuario de este equipo instaló este núcleo y el terminal no puede iniciarlo ni detenerlo. Hazlo con ese usuario."
+local_core.error.bad_key: "La clave del núcleo en los ajustes no se puede leer. Elimina el núcleo e instálalo de nuevo."
+local_core.error.refused: "Windows no lo permitió: %{reason} Inténtalo de nuevo."
+local_core.error.refused_linux: "Linux no lo permitió: %{reason} Inténtalo de nuevo."
+local_core.error.not_saved: "Los ajustes del terminal no se guardaron: %{reason}. Inténtalo de nuevo."
+local_core.error.unsigned: "El instalador del paquete descargado no está firmado por Moonbot, así que no se ejecutó. Inténtalo más tarde."
+local_core.error.port_taken_windows: "Otro programa ocupa el puerto %{port}, en el que escucha este núcleo. Cierra ese programa e inicia el núcleo de nuevo."
+local_core.error.setup_rights: "El instalador no obtuvo derechos de administrador, así que el núcleo no se instaló. Inicia sesión como administrador e inténtalo de nuevo."
+local_core.error.setup_taken: "La carpeta del núcleo en Program Files ya existe, así que el núcleo no se instaló. Si quedó de un núcleo eliminado, borra la carpeta e inténtalo de nuevo."
+local_core.error.setup_args: "El instalador no aceptó la solicitud del terminal. Actualiza el terminal e inténtalo de nuevo."
+local_core.error.setup_failed: "El instalador no pudo instalar el núcleo. Inténtalo de nuevo; si no ayuda, actualiza el terminal."
+local_core.error.setup_code: "El instalador se detuvo con el código %{code}. Inténtalo de nuevo."
+
+# --- Lines of the Windows install ---
+local_core.line.uac: "Windows pide el permiso del administrador para instalar el núcleo."
+local_core.line.continued: "Se encontró un núcleo instalado antes en el puerto %{port}: su configuración continúa."
+
+# --- The tray icon, while a core on this computer runs ---
+local_core.tray.open: "Abrir MoonTerminal"
+local_core.tray.start: "Iniciar «%{name}»"
+local_core.tray.stop: "Detener «%{name}»…"
+local_core.tray.quit: "Salir"

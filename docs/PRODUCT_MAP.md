@@ -1,0 +1,377 @@
+# MoonTerminal as a product — a feature map and a dictionary of users' words
+
+For whoever answers user questions about the terminal — people and AI agents.
+The document's job: quickly understand WHAT the user is asking about, and know what the terminal
+HAS and what it does NOT. Truth about behaviour is always the code; the doc is navigation to it.
+Grown with releases: a new
+feature — a row in the map, a new user word — a row in the dictionary.
+
+## How to find a feature by name
+
+1. `locales/<lang>/*.yml` — all UI labels (`grep -rni "слово" locales/`). The same key is written in `ru`, `en`, `es`, `uk`, `tr`, `pt`, `vi`, and `zh`, so an English reader can grep any folder.
+   Found a string — the key is next to it, and the code is grepped by that key. Files by area:
+   shell, interface, settings, hotkeys, orders, report, analytics,
+   strategies, screener, news, connections, core_status, core_run,
+   core_expert (the Core settings window; its shared `core_settings.*` keys sit in shell),
+   core_move (a core moved onto a Linux server: steps and outcomes),
+   core_cmds (a Linux core's server commands: the right-click menu, the login banner, the Core
+   commands window and its results),
+   connect_wizard (the connect wizard: a core on this computer, a new core, a move, a core by its
+   key, Moonbot for Windows),
+   local_core (a core on this computer: its card in Settings, questions and failures),
+   ai_access (the AI access page: AI applications on this computer, the choice between it and the
+   Station), station_mcp (the Station's part of it: HTTPS setup, per-core AI permissions, consent and the
+   change log), auto_figures (the chart's auto figures: the row popup and the row editor;
+   `auto_figures_chart` — their captions, hover card and line menu on the chart), dialogs, crowd,
+   assets, trade_window, station, telegram and telegram_*; also common, general, errors, tables,
+   dock, workspace, city, import, update, core_update, storage, security, sounds, trade_sounds,
+   lines, horizontal_ray, tick_volume, coin_bl_places, moon_streamer, key_change (changing a
+   core's connection key), lite (Lite mode's Controls display popup) and tour (the newcomer tour).
+2. The dictionary below — users' words that are not in the labels.
+3. `docs/ARCHITECTURE.md` — chapters on the mechanics (Rendering, Data Path, manual
+   trading, Core order, Classic/Auto, venue directory, editing strategies,
+   Report replication, USDT valuation, backups, Telegram, windows, self-update).
+4. Found nowhere — the feature most likely does not exist; but that is settled by the code,
+   not by a miss in grep.
+
+## Code map
+
+- `crates/moon-core` — data and state: config, themes, report and
+  analytics DBs, figures, venue, market/source (order books, ticks).
+- `crates/moon-chart` — chart math and geometry (axes, view, order lines, figures, volumes); the
+  drawing itself is `chartdx` in `moon-ui-gpui`.
+- `crates/moon-report-model` — shared report model for chart history, Analytics and Automation.
+  It decodes plain rows, applies clock corrections, resolves valuation and folds report statistics.
+- `crates/moon-tape-model` — the Tuner's trade model: replays closed trades on recorded tape,
+  compares the replay with the reported fills, and searches strategy settings; the terminal reads
+  reports, ticks, quotes and candles and passes them in (`moon-core` re-exports its API).
+- `crates/moon-market-record` — recording, SQLite stores and public exchange fetches for trade
+  tape, quotes and candles. It also exposes a recorder for headless consumers.
+- `crates/moon-strategy-ops` — plans changes to strategy sets, submits them through MoonProto, transfers snapshots, and copies strategies between cores.
+- `crates/moon-tg` — Telegram bot reports, navigation and Mini App routes,
+  shared by the terminal and the station through `TgHost`; transport stays in
+  `moon-core::telegram`.
+- `crates/moon-ai` — AI access to the cores, run by a host (the station today): tools and their
+  dispatch, owner consent, HTTPS and the OpenAI tunnel, and the local channel with the `agent`
+  command and the `mcp-stdio` server for AI clients on the same computer.
+- `crates/moon-station` — headless server: report replication, order traces,
+  trade tape and market-price recording, the strategy version archive (Account profile), optional
+  Telegram bot/Mini App hosting, and an optional MCP service that lets an owner-approved AI client
+  work with its cores. Its Windows build ships as `MoonBotAI.exe`, through which one local MoonBot
+  Classic gives an AI client on the same computer those tools (`classic.rs`).
+- `crates/moon-remote` — Linux server setup, station administration and a Linux core's
+  server commands (`core_cmds`: find its service by its MoonProto port, control it; `egress`: bind
+  its outgoing connections to one of the server's IPv4 addresses through systemd `NFTSet=` and an
+  nftables table of its own) over SSH, used by the terminal and the `moon-remote` command-line tool.
+- `crates/moon-ui-gpui` — panels and windows: chartdx (render state, shaders
+  DX11/native/Metal, texts), panels/, settings/, analytics/, strategies/,
+  chart_tabs/.
+- MoonUI (separate repo Moonbot-Tech/MoonUI, pin in `Cargo.lock`) — base
+  UI components: pickers, tables, popups.
+- MoonProto (Moonbot-Tech/MoonProto) — Rust SDK for talking to the core: commands,
+  subscriptions.
+
+## Dictionary: what users' words mean
+
+- **«Карта ордеров»** (“order map”) = an order-book heatmap over time, as in Bookmap (book
+  walls in colour on history). There is no such feature. #489 was closed: that reading was
+  not the request. The open ask is #496, Moonbot's HMap — large-trade dots under the
+  bottom volumes. Do not confuse either with the
+  **order book on the chart** — that exists: cumulative bid/ask walls on the sides of
+  the chart + thin lines of individual levels on top (colours and level lines: Settings →
+  Theme and colors → Order book; drawn by the shaders, the same in DX11/native/Metal); per tab the
+  book is shown or hidden, gets its width, and can instead be a price ladder — one row per
+  price step (1, 2, 4, 10… ticks, picked by zoom so every row fits its text) with its volume
+  and price (Chart graphics → Order book: Show the order book,
+  Width, Book style: Bars/Ladder). The word “heatmap”
+  in the code is only about Analytics (profit).
+- **«Превью графиков»** (“chart previews”) = Moonbot charts: small detect chart-cards
+  that open into the main chart on click.
+- **«Тики»** (“ticks”) — trade dots on the chart (buy/sell/liquidation); colours
+  are baked as constants in the shaders, only size and opacity are configurable
+  (#490). Per tab they can be crosses (the default) or bubbles — trades of one price and side
+  within a merge window as one disc, sized against that market's own prints; liquidations keep
+  their crosses (Chart graphics → Trade style).
+- **«Вспышка» / «моргание»** (“flash” / “blink”) — the pulse frame of a chart that arrived on a tab
+  from a detect (3 pulses, colour — the theme accent; turned off in the tab setting).
+- **«Каптионы» / подписи** (“Captions”) — caption modules around the chart (background deltas,
+  funding, rate, Session counter, countdown to candle close…): their own editor,
+  layout on two axes, per-tab setting.
+- **«Реплей» / «окно сделки»** (“replay” / “Trade window”) — viewing a closed trade: candle context
+  6h before entry / 2h after exit, tick detail around the position,
+  history from the core's archives, Last and Mark lines from the market-list prices the terminal
+  (or its station) recorded around the trade; when none of that holds the trade's own prints, the
+  core's saved chart of the deal (MoonBot 7.73 N12).
+- **«Супер-растяжка»** (“super stretch”) — Moonbot's Ctrl+Shift+wheel zooms time down to
+  0.6 seconds, Moonbot's own floor (#1345). Plain wheel and Ctrl+wheel still stop at 30 seconds.
+  The super-zoom hotkeys use that same 0.6-second floor and are unbound by default (#493).
+  Stretched below a few seconds, the time axis steps in milliseconds (500 ms down to 10 ms):
+  a whole second keeps its full clock, the marks between print only `.mmm`, and the cursor
+  time carries milliseconds as soon as the axis does.
+- **«Фигуры»** (“Figures”) — drawing: Segment, Ray, Rectangle, Triangle,
+  “Position”, two kinds of Fibonacci (including Moonbot's), fills, line styles,
+  Ctrl+Z, magnet on Ctrl, figure alerts with sound and flags. A Zone prints its width in
+  percent at both lines, always, like Moonbot's rectangle (#660).
+- **«Автофигуры»** (“Auto figures”) — lines the chart finds by
+  itself, not drawn by hand: levels, period high/low, sloped trend lines, squeezes (#1408), the
+  volume profile's POC / VAH / VAL, round prices and formations (channels, triangles, flags,
+  double tops). A level row states what ends a level: a close beyond it, or the first wick past it
+  (then every turn price has not gone past since is one). High/low and the profile read a rolling window of the last 4 / 12 / 24 / 48 hours
+  (24 by default) or a UTC calendar day or week; high/low also a UTC month, a UTC year and all
+  history (ATH / ATL), read from daily candles topped up from the exchange, with today counted as
+  it trades; all history only once the exchange's archive is known to reach the listing. Not the user's Figures: nothing is saved to the
+  figure store unless a line is pinned as a figure.
+- **«Линейка %»** (“percent ruler”) — Shift + left drag on the chart plot shows the move in
+  percent, how long it took and the Bv/Sv traded over the stretch; release and nothing is
+  left behind (#485). The modifier is set in Hotkeys → Chart; the order book keeps its own
+  Shift gesture (Move Open).
+- **«Флешки»** (“screenshot dumps”) — batches of screenshots with bugs and UX complaints from Kostya
+  (@kostmain), a genre of the project chat; after each — a wave of fixes.
+
+## Feature map by area
+
+**Workspaces**: Classic and Auto (AUTO mode — an overview of Auto cores:
+core rail grouped by exchange and, when switched on, by server above that, their own panels,
+problem cores highlighted); a core can be assigned
+to a workspace preset. When a newly added core makes a MANUAL group two active cores, the
+terminal offers to switch that group's window to AUTO.
+
+**Header**: MANUAL/AUTO mode, the active core, the Real/Emulator badge, balance,
+the MS toggle, SPR, Hook, Buy/Sell percentages, SL/TS, BTC rate and deltas, the clock with
+city picker (the whole terminal lives in the chosen zone), Sleep mode on a
+schedule. Second row — order size, leverage, MAX, SL/TP, sell
+percentages. Clusters with dividers; on a narrow window it compresses in a cascade. An eye
+button at the header's right end opens the Controls display popup: its switch picks Full or Lite,
+and Lite hides the header, trading-bar, chart-strip and Detects-gear controls left unticked there
+(a brand-new profile starts in Lite and MANUAL). The popup's Tour button replays the newcomer tour
+— up to ten steps beside the main controls, a control not on screen skipped — which starts by
+itself after the first-run connect wizard unless "Don't show again" is ticked.
+
+**Chart**: tick trail + candles with TF, history is pulled from the core's
+archives, a “trades only” zone, the order book on the sides (walls + level lines,
+or a price ladder per tab, its large levels in a colour of their own; shown or hidden and sized
+per tab), trades as crosses or bubbles per tab,
+volumes at the bottom (in quote currency), horizontal volumes by price beside the
+plot (Moonbot's HVol), bought/sold volume by the chart,
+volume measure around the cursor, the crosshair's values (armed order size, book depth,
+percent from the best price) each placed or hidden per tab, auto figures (levels, period
+high/low, trend lines, squeezes, volume profile, round prices and formations found on the candles
+and the core's 5-minute ring — a table of rows per kind of chart tab from a button on the tab
+strip, each row its detector, timeframe, how many lines to keep and their look, captions and event
+marks, one opacity for the block; captions show on hover by default, period high/low captions
+always; by default the lines answer the mouse only while Ctrl (Command on macOS) is held (a
+per-kind switch in the popup; without it a right-drag passes through them), a line hovered with
+Ctrl shows its card, its
+right-click menu pins it as a figure, hides it or opens its row; an eye in
+the chart's captions shows or hides the auto figures on that coin until the coin changes; on by default on Main, shipped
+switched off on the other kinds; Main's list is one for the chart and the Screener, each row with two
+marks — on the chart, and the coins in the Screener's Levels tab picked by it: the "Levels" rows choose
+the coins, other marked rows are only drawn in the cells —, and the same popup
+opens from both, with an opacity of each place's own; the master switch is the chart's alone), liquidation count, news marks (gems by
+tags, Ctrl-hover card), own-trade markers, chart stacks/columns,
+detach into separate windows, chart screenshot to the clipboard (with the header baked in), favourite
+coins and a temporary coin ban (as in MB), coin search with tabs, where a coin is blacklisted
+(coin menu: every core's global, temporary and strategy blacklists, each lifted in one click).
+
+**Detects**: cards with configurable badges (own colours — a shared HEX history,
+see Other), the fired strategy's name, per-tab feed limit,
+AddToChart detects, the feed's charts opened on Main behind the chart on screen (a per-tab
+switch, with its own limit),
+sounds; the core colour (from Connections) paints the list rows.
+
+**Manual trading**: the window group shares the visible Size/TP/SL — the order goes out
+exactly with the visible parameters; SYNC mode across several cores; Moonbot
+gestures and hotkeys (split, sells-to-zone, shift orders by %, bulk move to
+click price, HotKey figure switcher); Panic Sell; hedge checkbox; per-coin
+exchange limits (money minimum, order and leverage ceiling); the manual
+strategy is owned by the core (MS/Hook popups, Moonbot's stop rule). With a MoonBot 7.73 core:
+Force cancel of a stuck order from the order menu (N2), Cancel entries on exchange in the core
+settings popup (N1), and the chart shows the core's correction of a manual entry price that hit
+an exchange limit (N2); older cores show the controls disabled with the version they need.
+
+**Report**: a full local replica of every core's report DB (checkpoint +
+live-row map + catch-up frontier, survives drops and restarts mid-download; the
+status bar shows a running download), USDT valuation at trade time
+(two modes, COIN-M in BTC), filters on everything, multi-select of rows, marking
+deleted, comments, the core log for a trade, all trades of one strategy in their own Report
+window (from the coin menu).
+
+**Analytics**: KPI summary, profit calendar (year in GitHub style / month),
+live Profit Monitor (by cores/groups, start/stop cores right
+from the table; a calendar button switches it to a month by days for the same cores —
+period total on top, newest day first, arrows step through months — read from the same totals as
+the Telegram bot's Days report), Tuner: “what-if” on report fields, Beam search over combinations,
+By coin and By time axes (heatmap sliders for week/day/hour), an Entry/Exit
+axis that replays every closed trade on its recorded tape of prints and searches
+the strategy's entry and exit fields (MoonShot corridor, MoonHook take, sell line,
+SellByCustomEMA formula thresholds, stops, delta modifiers) on the trades the model reproduces, a check
+on held-out data, writing thresholds back into the core's strategy (optionally recounted only on
+request, for the selected strategies alone); history of
+strategy versions with each version's profit (a station with the Account profile keeps the archive
+too and exchanges it with its terminals on its own, so a fresh terminal gets the whole history); a
+strategy-name mask everywhere.
+
+**Strategies**: a tree with file-manager operations, order and folders —
+as on the core, human labels under Moonbot field names (on by
+default), editing a field = the core confirms it actually applied,
+filter by exchange, copy between cores, copy a settings section between strategies (as
+MoonBot's chapter text, so it pastes both ways with MoonBot's editor), deleting empty folders in bulk (the selected ones, or
+in every visible core; folders holding strategies are left alone).
+
+**Core status**: grouping by servers/IP, live CPU/RAM/ping charts
+(client↔core and core→exchange), alerts with thresholds/history/sound and marks
+on the trading chart, the Problems tab (core diagnostics + actions),
+“why the core will not connect”, API-key expiry, API-request quota,
+core updates from the terminal (multi-select, a named build).
+
+**Connections**: a core = key + address, core colour, MoonProto transport mode
+per-core (a hint for “the one that works” from the user's bots' experience),
+servers.enc bound to the machine, moved with a password. The connect wizard can put a core on this computer (Demo mode by
+default) as a service of the system that starts with the computer and keeps working when the
+terminal is closed, behind one administrator's password prompt; on Windows through Moonbot's own
+signed installer, after which the exchange and its keys are given to the core as on a server. Its
+card shows whether it runs and starts, stops or deletes it. While such a core is set up, the
+terminal has an icon in the notification area: its hover text says whether each core runs, its menu
+opens the terminal, starts or stops a core and quits. Closing the terminal while such a core runs
+leaves the terminal in that icon instead of quitting, where the desktop shows tray icons. On Linux it is installed exactly as on a server, from the published Linux package, and
+needs x86-64, glibc 2.38 or newer, systemd and pkexec; on another computer the wizard's card stays,
+cannot be picked and says why before anything is downloaded. There is no core for macOS. On the way to any new core the wizard offers to connect
+an AI application found on this computer. The wizard also installs a new core
+on a rented Linux server — optionally in Demo mode: Moonbot's demo account in the emulator, no
+exchange keys of the user's needed, keys can be added later; or from a settings archive saved in
+Moonbot, which brings a core back onto a reinstalled server at its old address and port and reuses
+the core's row when the key matches — moves a core onto one, or connects
+a running Linux core over SSH by selecting its instance, or an existing Moonbot core by its key, step by step (port, Moon Proto window, key); a new core's
+install or a move offers to turn off the server's password login (ticked by default) — behind
+a password login it first puts this terminal's key on the server and checks it, and server
+commands then log in with that key. A core on a Linux server (a
+non-loopback literal IPv4 address) has server commands on its right-click menu: status, retry the
+exchange login, log, restart/stop/start its service, its outgoing IP (which of the server's
+addresses it reaches the exchange from; systemd 255+, picked as well on the new-core check screen
+and typed on the move's server step), and — for any core that has its command line (`mb`),
+whoever installed it, MoonTerminal or Moonbot's own installer — change exchange (the core's row
+follows the connection key the new exchange hands back), API keys (the page names the public key in
+use), show or change the connection key, MoonProto address (the new port is let through ufw; a rule
+the terminal did not make stays), update; without a server
+login the menu offers to add one; when the server's status reports a failed exchange login, the
+core's card shows a banner with Retry. The connection key of any connected core is changed
+from its card: the terminal makes the new key and keeps the old one until the core accepts it.
+
+**Other**: Screener (a window of tabs that reopens on the last one, a tab behind another following
+no data until it is shown; the gear beside the tabs holds what concerns the whole window: whether
+the selection is remembered, and what a click on a coin opens: that coin alone on Main, the default, or a comparison tab — its
+futures and spot on the same exchange, every connected exchange, or the ticked ones, always among
+the cores of the clicked core's group. The Levels tab is a grid of mini charts of the coins
+nearest to a level: every market of the connected exchanges, or of one, over a minimum 24-hour
+turnover in USD, delivery contracts aside, ranked once a minute by the distance to its nearest
+horizontal level in ATRs (a level touched once stands farther back), of the auto-figure rows marked for
+picking coins; the other marked rows are drawn in the cell and rank a coin only when no level row is marked, or by turnover, or by the 24-hour or 1-hour range; with no such row the tab says over the grid that the coins go by turnover; the coins are the
+N most volatile over 24 hours (50 as shipped, over a floor of $5M a day; 0 for all), or only those with a line that shows a chosen event now — a
+breakout, a false break, a squeeze — on the timeframe the event is on, its line emphasised and named
+in the cell, the coin gone from the grid once the event is over, and an empty grid saying why; a coin
+once however many
+exchanges list it, a chart keeping its cell while the coin still ranks close, the whole grid laid out
+anew in the ranking's order once a filter, the order, the timeframe, the grid or what coins are
+picked by is changed; timeframe Auto (each
+coin on the one its level is nearest on), 1m, 5m, 15m, 1h or 4h, a thousand bars of each; the nearest level stands out, the cell's
+head shows the 24-hour change and the distance in percent and ATR; the wheel zooms, a drag pans, a
+click opens the coin; the bell sets an alert at the nearest level, a right click sets or deletes one at any
+price, a drag on an alert line moves it, the ruler's modifier measures; candles come from the local cache, minutes from the trades in memory too, and
+what is missing from the exchange, once per coin and timeframe: for the charts at once, for the coins
+the grid chooses from one request after another while the tab is on screen, for the 100 most volatile
+at most and never when it chooses from all; 2x2 to 6x4 charts, fewer where the window has no room. All of
+it is set in the tab's own row, turnover bars and the auto-figures button included; as shipped
+coins are picked by the levels no wick has gone past since, over 1000 candles, with trend lines and the highs and lows
+of 24 hours, the week, the month, the year and all history drawn beside them; a level is gone the moment price goes past it. The Coins tab is the market table: deltas in Moonbot ranges,
+the coin menu on a row's market, a multi-core
+selector with exchange rows and saved core groups — with more than one core selected, one row
+per market per exchange, its Core cell naming how many of the selected cores it covers, each
+one's leverage and PnL on hover, orders, position and PnL summed and leverage shown as a range
+when the cores differ; "One row per core" in the column menu lists every core's line instead, and
+is remembered —, a Coin column that names one coin the same way
+on every exchange and is searched by the Market box, Exchange and Type columns, and a Listed
+column — `Both`, `Spot`, `Fut` or `?` in the cell, Moonbot's `Both`, `Spot Only`,
+`Futures Only` in its filter — saying whether the coin trades on both
+market kinds of that exchange, read from the arbitrage stream and the catalogs of connected
+cores, with `…` for the first minute after a core connects, while the answer is still on its
+way; the footer's Filters menu holds the Type and Listed multi-select lists as two sections, its
+button reading "Filters: N" while N of them narrow the table and its tooltip naming each one's value,
+all for that window only — unless "Remember selection" in the gear (off by default) keeps the footer's
+sources, Type, Listed, Market and Vol. for the next window and across a restart; a ticked core that is
+away keeps its tick, and the table says so when none of the ticked ones is there; the Market and Vol.
+boxes name themselves by placeholder and tooltip, the coin count ellipsizes first in a narrow window,
+and the window goes as narrow as the footer and the shipped columns need, about 620 px, with the
+columns stretched to whatever width it has; Default view in the column menu restores the shipped
+columns, sort and Vol. filter), the news panel
+(per-core feed, tag filters, jump to a coin), Log (core lines, addresses
+redacted; for a core on a Linux server the terminal can enter, its whole trading log for a
+chosen day pulled into the file list beside the live copy, which holds only the hours the terminal
+was connected; a file larger than the view walked a screen at a time or straight to a time of day;
+the Report's trade log reads a pulled day too), Assets (wallets by exchange, futures positions with
+their PnL — coin-margined contracts valued in USD —, each coin's free amount and open-order count,
+spot Market Sell, a Binance spot core's dust to BNB), Crowd
+(crowd stats on empty Main, a “loud coin” as a detect), its own
+Telegram bot (reports to chat by exchanges, cores or core groups, navigation, per-core rights,
+Mini App with a live chart of any coin and tick charts of a closed trade or open position), hotkeys
+(keyboard + mouse on every action, conflicts highlighted), themes
+(Light/Dark/Graphite + editor), a single colour picker (one palette
+everywhere — cores, strategies, lines, figures, badges, news tags; a custom HEX
+is remembered app-wide, last 20, the grid scrolls),
+locales ru/en/es/uk/tr/pt/vi/zh, self-update
+(a check every 15 min, no restart), Settings and strategy backups
+(`backups/`, daily), "Data by core" in Settings → Storage (whose reports,
+strategies, traces and warnings the databases hold — deleted connections
+included — on the Connections tree; delete them per core, a connected core's
+reports download again), one instance per install folder, FireTest
+(`chart-smoke`) — the built-in chart bench.
+
+**AI access**: Settings → Connections → AI access. One switch lets AI applications on this computer
+read the cores while MoonTerminal is open; reading only, trading and settings stay with the user. The
+page lists the applications it finds (Claude Desktop, Claude Code, ChatGPT / Codex, Gemini, Grok
+Build, Cursor, VS Code, LM Studio) with Connect, what is left to do in each and when it last read the
+cores; any other one is connected by hand with the text, path and command under "Another
+application". Single cores can be kept from AI under "AI sees all cores". With a Station set up the
+page starts with a choice, through the Station or through this computer, never both; switching to this
+computer revokes the Station's AI clients and happens only once the Station has confirmed it.
+
+**AI access through the Station**: the same page, with "Through the Station" chosen, sets up trusted
+HTTPS on the server and gives the address to paste into Claude as an MCP connector. ChatGPT does not connect to a server by
+IP address, so it has its own ChatGPT box: the owner creates a tunnel and a key with the Tunnels
+permission in OpenAI Platform, pastes both there and presses Connect ChatGPT; the station then
+reaches OpenAI through its built-in tunnel client with no open port, and the box shows whether the
+tunnel is online or why not. In ChatGPT the owner adds a custom MCP server with Connection: Tunnel
+and no authentication; the first tool call shows a code in the chat, which the owner enters on this
+page like any other. The owner approves each
+client with the code from its authorization page and grants access per core — read on every
+selected core, strategies, trading and settings on the cores ticked; a client's permissions change
+from its card, access is revoked per client or all at once, and the change log records every
+applied action and every permission change made from a client's card (reads show only as the last
+contact time).
+
+An AI client running on the station's own server needs neither HTTPS nor a code: with
+`[local_agent]` in `station.toml`, `moon-station mcp-stdio` gives the named Linux user the same tools
+over stdio, and `moon-station agent` gives them to scripts (`docs/STATION_LOCAL_AGENT.md`).
+
+**Your own sounds**: the `sounds/` folder next to the exe (on macOS — in the data directory),
+drop a `.wav` — it appears in every sound list (strategies, trade
+sounds, core alerts, alerts); the “Your own sounds” block on the Trade sounds tab
+shows the folder, what loaded, own numbers and what was rejected (PCM
+WAV only), the “Open folder”/“Rescan” buttons; the exchange table on that tab
+scrolls on its own, the block is pinned to the bottom. A file named like a built-in sound
+(`ding1.wav`) replaces it. In the core's settings sounds are stored by NUMBER: 1–18 —
+built-ins in Moonbot order, an own number is claimed by the file name
+`19_MySound.wav` (the number is pinned to the file, adding other files does not
+move it); a file without a number cannot be picked in the core's settings; a taken/reserved
+number and a taken name are rejected with a reason. There is no sync with the core and there
+will not be: the core does not play the sound, files do not go to it; a Moonbot strategy with
+a sound name that is not in the folder plays `ding1` and shows a toast with the name —
+the same for a number nobody holds, and for a deleted file. Silence is
+only by an explicit Silent/`NONE`.
+
+## Known gaps (frequently requested)
+
+Moonbot's HMap — large trades under the volume bars (#496). A Bookmap-style
+order-book heatmap is also absent; #489 was
+closed because that description was the wrong ask. Before
+answering the user “no” or “yes” — check the open issues and the code:
+the list grows, and something on it may already have been done.

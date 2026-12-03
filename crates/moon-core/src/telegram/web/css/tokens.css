@@ -1,0 +1,419 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Design tokens: the page palettes (Telegram's theme params, then the terminal's light and dark
+   sets), the type scale, the spacing scale, radii, fonts, the chart's colours, and every colour
+   literal of the page. The terminal's line colours and pens come from /theme.css.
+   The only stylesheet that writes a colour, a font size or a padding in px; every other sheet
+   reads these variables (assets/tests.rs enforces it). */
+
+:root {
+    --page: var(--tg-theme-secondary-bg-color, #efeff4);
+    --card: var(--tg-theme-section-bg-color, #ffffff);
+    --ink: var(--tg-theme-text-color, #000000);
+    --hint: var(--tg-theme-hint-color, #8e8e93);
+    --link: var(--tg-theme-link-color, #007aff);
+    --button: var(--tg-theme-button-color, #007aff);
+    --button-ink: var(--tg-theme-button-text-color, #ffffff);
+    --danger: var(--tg-theme-destructive-text-color, #ff3b30);
+    --line: var(--tg-theme-section-separator-color, #c6c6c8);
+    --sub: var(--tg-theme-subtitle-text-color, #8e8e93);
+    --accent: var(--tg-theme-accent-text-color, var(--link));
+    /* The page's scale (Settings → Scale, core/scale.js sets data-ui-scale on <html>): scaled
+       sizes use their base times --ui-scale, so one choice moves type, spacing, control
+       heights and radii together. Medium is 1, the sizes the page always had. Strokes (borders,
+       outlines, shadows) and the screen breakpoints stay in px: they are not sizes of the UI. */
+    --ui-scale: 1;
+    /* One scaled pixel, for a one-off size a component needs exactly: calc(58 * var(--px)). */
+    --px: calc(1px * var(--ui-scale));
+    /* The tap target of buttons, rows and inputs a finger aims at: Apple's 44 pt at Medium,
+       smaller at Small because that is what the user chose. */
+    --tap: calc(44px * var(--ui-scale));
+    /* Bulk commands keep their minimum target even on the Small scale. */
+    --group-tap: calc(44px * max(1, var(--ui-scale)));
+    /* The type scale: three steps, caption, body and title, as the terminal's design.rs names
+       them; then the named sizes outside the steps, each where the layout needs exactly it.
+       No size is written anywhere else. */
+    --fs-caption: calc(13px * var(--ui-scale));
+    --fs-body: calc(15px * var(--ui-scale));
+    --fs-title: calc(17px * var(--ui-scale));
+    --fs-tiny: calc(9px * var(--ui-scale));
+    --fs-micro: calc(10px * var(--ui-scale));
+    --fs-mini: calc(11px * var(--ui-scale));
+    --fs-small: calc(12px * var(--ui-scale));
+    --fs-label: calc(14px * var(--ui-scale));
+    --fs-lead: calc(16px * var(--ui-scale));
+    --fs-chevron: calc(20px * var(--ui-scale));
+    --fs-stat: calc(22px * var(--ui-scale));
+    --fs-display: calc(24px * var(--ui-scale));
+    --fs-price: calc(26px * var(--ui-scale));
+    --fs-hero: calc(32px * var(--ui-scale));
+    /* A phone's rails need four full timeframe targets even at Small. */
+    --chart-tap: var(--group-tap);
+    --chart-target: calc(var(--group-tap) / max(1, var(--ui-scale)));
+    --chart-side: calc(4 * var(--chart-tap));
+    /* Keep action labels on one row even at Large on a narrow phone. */
+    --fs-trade-action: min(var(--fs-caption), 3.45vw);
+    /* Spacing on a 4 px base: --sp-N is N x 4 px; the quarter steps are optical nudges. */
+    --sp-0-25: calc(1px * var(--ui-scale));
+    --sp-0-5: calc(2px * var(--ui-scale));
+    --sp-0-75: calc(3px * var(--ui-scale));
+    --sp-1: calc(4px * var(--ui-scale));
+    --sp-1-25: calc(5px * var(--ui-scale));
+    --sp-1-5: calc(6px * var(--ui-scale));
+    --sp-1-75: calc(7px * var(--ui-scale));
+    --sp-2: calc(8px * var(--ui-scale));
+    --sp-2-25: calc(9px * var(--ui-scale));
+    --sp-2-5: calc(10px * var(--ui-scale));
+    --sp-3: calc(12px * var(--ui-scale));
+    --sp-3-25: calc(13px * var(--ui-scale));
+    --sp-3-5: calc(14px * var(--ui-scale));
+    --sp-4: calc(16px * var(--ui-scale));
+    --sp-4-5: calc(18px * var(--ui-scale));
+    /* Reserved space for a core's coin list and the bottom bar. */
+    --coin-list-indent: calc(36px * var(--ui-scale));
+    --nav-reserve: calc(70px * var(--ui-scale));
+    /* Six equal cells share a phone screen. Fixed modes grow only the icons and hit
+       areas. Auto can widen the pill and its label as the viewport grows. */
+    --fs-nav: 11px;
+    --fs-nav-compact: 10px;
+    --nav-tracking: -0.2px;
+    --nav-pad-x: 1px;
+    --nav-pill-width: 52px;
+    --r-card: calc(12px * var(--ui-scale));
+    --r-sheet: calc(16px * var(--ui-scale));
+    --r-ctl: calc(4px * var(--ui-scale));
+    /* A dense editor table (the strategy editor): row and control heights. */
+    --dense-row-h: calc(26px * var(--ui-scale));
+    --dense-ctl-h: calc(22px * var(--ui-scale));
+    --dense-check: calc(18px * var(--ui-scale));
+    /* Canvas fonts are resolved px values for the drawing context. The plot measures its
+       axis at this size and gives larger tags more room without moving the price lines. */
+    --chart-scale: 1;
+    --chart-fs-tiny: 9px;
+    --chart-fs-micro: 10px;
+    --chart-fs-mini: 11px;
+    --card-high: #f8fafc;
+    --row-line: var(--line);
+    --pos: #0e6e45;
+    --pill-on: var(--pos);
+    --pill-on-fill: rgba(14, 110, 69, 0.14);
+    --neg: var(--danger);
+    --warn: #b97824;
+    --tint: rgba(0, 157, 255, 0.08);
+    --nav-active-fill: rgba(0, 157, 255, 0.16);
+    --danger-fill: rgba(183, 53, 47, 0.1);
+    --switch-track: #d5dbe1;
+    --switch-knob: #ffffff;
+    --font-ui: "Inter", -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    --inset-top: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+    --inset-right: max(env(safe-area-inset-right, 0px), calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px)));
+    --inset-bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)));
+    --inset-left: max(env(safe-area-inset-left, 0px), calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px)));
+}
+
+/* Fixed choices retain their existing sizes at every window width. */
+:root[data-ui-scale="small"] {
+    --ui-scale: 0.875;
+}
+
+:root[data-ui-scale="large"] {
+    --ui-scale: 1.15;
+}
+
+/* Auto leaves phones at Medium. The six tabs have enough width to grow on desktop.
+   Height limits keep a low, wide window from spending the whole chart on controls. */
+:root[data-ui-scale="auto"] {
+    --chart-scale: var(--ui-scale);
+    --fs-nav: calc(11px * var(--ui-scale));
+    --fs-nav-compact: calc(10px * var(--ui-scale));
+    --nav-pill-width: calc(52px * var(--ui-scale));
+}
+
+@media (min-width: 800px) and (min-height: 480px), (min-width: 1100px) {
+    :root[data-ui-scale="auto"] {
+        --ui-scale: 1.1;
+    }
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+    :root[data-ui-scale="auto"] {
+        --ui-scale: 1.2;
+    }
+}
+
+@media (min-width: 1400px) and (min-height: 700px) {
+    :root[data-ui-scale="auto"] {
+        --ui-scale: 1.3;
+    }
+}
+
+@media (min-width: 1680px) and (min-height: 800px) {
+    :root[data-ui-scale="auto"] {
+        --ui-scale: 1.4;
+    }
+}
+
+/* MoonTerminal palettes (tools/tour/theme.snapshot.toml); the scheme follows Telegram. */
+:root[data-scheme="light"] {
+    --page: #f3f5f7;
+    --card: #ffffff;
+    --card-high: #f8fafc;
+    --ink: #17202a;
+    --sub: #4b5865;
+    --hint: #768391;
+    --line: #e1e5ea;
+    --row-line: #eceff2;
+    --accent: #009dff;
+    --link: #009dff;
+    --button: #009dff;
+    --button-ink: #ffffff;
+    --pos: #0e6e45;
+    --neg: #b7352f;
+    --danger: #b7352f;
+    --warn: #b97824;
+    --tint: rgba(0, 157, 255, 0.08);
+    --nav-active-fill: rgba(0, 157, 255, 0.16);
+    --danger-fill: rgba(183, 53, 47, 0.1);
+    --switch-track: #d5dbe1;
+    --switch-knob: #ffffff;
+}
+
+:root[data-scheme="dark"] {
+    --page: #131416;
+    --card: #1a1c1f;
+    --card-high: #22252b;
+    --ink: #e8e4dc;
+    --sub: #97928a;
+    --hint: #7d7669;
+    --line: #2a2d31;
+    --row-line: #2a2d31;
+    --accent: #ffb347;
+    --link: #ffb347;
+    --button: #ffb347;
+    --button-ink: #131416;
+    --pos: #1e8c5b;
+    --pill-on: #3ddc84;
+    --pill-on-fill: rgba(61, 220, 132, 0.16);
+    --neg: #e5484d;
+    --danger: #e5484d;
+    --warn: #ffb347;
+    --tint: rgba(255, 179, 71, 0.11);
+    --nav-active-fill: rgba(255, 179, 71, 0.22);
+    --danger-fill: rgba(229, 72, 77, 0.16);
+    --switch-track: #555b62;
+    --switch-knob: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-scheme]) {
+        --page: #131416;
+        --card: #1a1c1f;
+        --card-high: #22252b;
+        --ink: #e8e4dc;
+        --sub: #97928a;
+        --hint: #7d7669;
+        --line: #2a2d31;
+        --row-line: #2a2d31;
+        --accent: #ffb347;
+        --link: #ffb347;
+        --button: #ffb347;
+        --button-ink: #131416;
+        --pos: #1e8c5b;
+        --pill-on: #3ddc84;
+        --pill-on-fill: rgba(61, 220, 132, 0.16);
+        --neg: #e5484d;
+        --danger: #e5484d;
+        --warn: #ffb347;
+        --tint: rgba(255, 179, 71, 0.11);
+        --nav-active-fill: rgba(255, 179, 71, 0.22);
+        --danger-fill: rgba(229, 72, 77, 0.16);
+        --switch-track: #555b62;
+        --switch-knob: #ffffff;
+    }
+}
+
+/* Tick charts in the trade and order sheets. The chart tokens derive from the page palette. */
+/* The book and the take flash in moon-mobile's colours (rust/src/chart.rs palettes), light
+   first. */
+:root {
+    --tick-buy: var(--pos);
+    --tick-sell: var(--neg);
+    --grid: var(--row-line);
+    --book-ask-bg: #fff4f2;
+    --book-bid-bg: #f3faf2;
+    --book-ask: #f08989;
+    --book-bid: #76c59d;
+    --take-flash: #2f8fd8;
+}
+
+/* The terminal's own line colours and pens (`--term-<set>-<line>`, `--term-line-<line>`) and the
+   grid's brightness come from /theme.css, which moon-core renders from the terminal's defaults
+   (telegram/web/theme.rs): a line reads the same on the phone as on the desktop chart.
+   The line tokens the chart draws with: the light set by default and on a light grey chart. */
+:root,
+.coin-view.chart-bg-light_gray {
+    --entry: var(--term-light-entry);
+    --entry-pending: var(--term-light-entry-pending);
+    --entry-placed: var(--term-light-entry-placed);
+    --short: var(--term-light-short);
+    --short-pending: var(--term-light-short-pending);
+    --short-placed: var(--term-light-short-placed);
+    --take: var(--term-light-take);
+    --take-short: var(--term-light-take-short);
+    --trail-take: var(--term-light-trail-take);
+    --stop: var(--term-light-stop);
+    --mark-line: var(--term-light-mark);
+    --liq-dot: var(--term-light-liq);
+    --grid-share: var(--term-light-grid-share);
+}
+
+/* The dark set: a dark theme, and a dark grey chart whatever the theme. */
+:root[data-scheme="dark"],
+.coin-view.chart-bg-dark_gray {
+    --entry: var(--term-dark-entry);
+    --entry-pending: var(--term-dark-entry-pending);
+    --entry-placed: var(--term-dark-entry-placed);
+    --short: var(--term-dark-short);
+    --short-pending: var(--term-dark-short-pending);
+    --short-placed: var(--term-dark-short-placed);
+    --take: var(--term-dark-take);
+    --take-short: var(--term-dark-take-short);
+    --trail-take: var(--term-dark-trail-take);
+    --stop: var(--term-dark-stop);
+    --mark-line: var(--term-dark-mark);
+    --liq-dot: var(--term-dark-liq);
+    --grid-share: var(--term-dark-grid-share);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-scheme]) {
+        --entry: var(--term-dark-entry);
+        --entry-pending: var(--term-dark-entry-pending);
+        --entry-placed: var(--term-dark-entry-placed);
+        --short: var(--term-dark-short);
+        --short-pending: var(--term-dark-short-pending);
+        --short-placed: var(--term-dark-short-placed);
+        --take: var(--term-dark-take);
+        --take-short: var(--term-dark-take-short);
+        --trail-take: var(--term-dark-trail-take);
+        --stop: var(--term-dark-stop);
+        --mark-line: var(--term-dark-mark);
+        --liq-dot: var(--term-dark-liq);
+        --grid-share: var(--term-dark-grid-share);
+    }
+}
+
+:root[data-scheme="light"] {
+    --tick-buy: #13a06b;
+    --tick-sell: #d0453f;
+    --grid: #eef1f4;
+}
+
+:root[data-scheme="dark"] {
+    --tick-buy: var(--pill-on);
+    --grid: #202328;
+    --book-ask-bg: #2a1e1b;
+    --book-bid-bg: #1e241a;
+    --book-ask: #8c2e2e;
+    --book-bid: #1c6440;
+    --take-flash: #7fc9ff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-scheme]) {
+        --tick-buy: var(--pill-on);
+        --grid: #202328;
+        --book-ask-bg: #2a1e1b;
+        --book-bid-bg: #1e241a;
+        --book-ask: #8c2e2e;
+        --book-bid: #1c6440;
+        --take-flash: #7fc9ff;
+    }
+}
+
+/* Settings → Chart → Background: moon-mobile's DARK_GRAY and LIGHT_GRAY, a grey of the chart's own
+   whatever the theme. chart.css's .coin-view.chart-bg-* blocks take these. */
+:root {
+    --gray-dark-chart-bg: #34373c;
+    --gray-dark-page: #34373c;
+    --gray-dark-card: #2c2e33;
+    --gray-dark-card-high: #44474d;
+    --gray-dark-ink: #ffffff;
+    --gray-dark-sub: #b4b4b4;
+    --gray-dark-hint: #d3d3d3;
+    --gray-dark-line: #50545a;
+    --gray-dark-row-line: #50545a;
+    --gray-dark-grid: #4a4e54;
+    --gray-dark-book-ask-bg: #403434;
+    --gray-dark-book-bid-bg: #323e36;
+    --gray-dark-book-ask: #8c2e2e;
+    --gray-dark-book-bid: #1c6440;
+    --gray-dark-take-flash: #7fc9ff;
+    --gray-light-chart-bg: #d8dbdf;
+    --gray-light-page: #d8dbdf;
+    --gray-light-accent: #a85a00;
+    --gray-light-warn: #8a5200;
+    --gray-light-pill-on: #0e6e45;
+    --gray-light-pos: #0e6e45;
+    --gray-light-neg: #b7352f;
+    --gray-light-card: #e8eaed;
+    --gray-light-card-high: #c8ccd1;
+    --gray-light-ink: #000000;
+    --gray-light-sub: #3c3c3c;
+    --gray-light-hint: #4a4f55;
+    --gray-light-line: #b4b9bf;
+    --gray-light-row-line: #b4b9bf;
+    --gray-light-grid: #c2c6cb;
+    --gray-light-book-ask-bg: #e4d4d2;
+    --gray-light-book-bid-bg: #d2e2d6;
+    --gray-light-book-ask: #f08989;
+    --gray-light-book-bid: #76c59d;
+    --gray-light-take-flash: #2f8fd8;
+}
+
+/* Shadows, the sheet's scrim, and the ink of text on a coloured trade toast. */
+:root {
+    --shadow-pop: rgba(0, 0, 0, 0.25);
+    --shadow-soft: rgba(0, 0, 0, 0.18);
+    --scrim: rgba(0, 0, 0, 0.4);
+    --toast-ink: #ffffff;
+    --toast-warn-ink: #131416;
+}
+
+/* Chart controls use the approved phone palette without recolouring the other tabs. */
+:root[data-scheme="light"] body:has(.chart-screen:not([hidden])) {
+    --chart-selected: #1d5fd1;
+    --chart-selected-ink: #fff;
+    --tint: #e6efff;
+    --accent: #1d5fd1;
+    --link: #1d5fd1;
+    --warn: #8a5a00;
+    --neg: #c4313a;
+    --page: #f6f7f9;
+    --line: #d9dde3;
+    --hint: #5f6773;
+}
+
+:root[data-scheme="dark"] body:has(.chart-screen:not([hidden])) {
+    --chart-selected: #2868ce;
+    --chart-selected-ink: #fff;
+    --tint: #203453;
+    --accent: #4a8cf7;
+    --link: #4a8cf7;
+    --warn: #e0a03a;
+    --page: #0f1216;
+    --card: #161a20;
+    --ink: #e6e8eb;
+}
+
+:root[data-scheme="dark"] .trade-actions [data-trade="short"] {
+    --neg: #c4313a;
+}
+
+:root[data-scheme="dark"] .trade-actions :is([data-trade="long"], [data-trade="buy"]) {
+    --pos: #187a43;
+}
+
+:root[data-scheme="dark"] .trade-actions [data-trade="panic"] {
+    --neg: #ff7a80;
+}

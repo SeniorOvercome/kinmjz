@@ -1,0 +1,111 @@
+# Screener window with a Moonbot-style coin table.
+# Column headers (Vol./ASK/Funding/…) are Moonbot domain tokens and remain untranslated in code.
+_version: 1
+
+screener.core_group_one: "%{n} lõi"
+screener.core_group_few: "%{n} lõi"
+screener.core_group_many: "%{n} lõi"
+screener.core_group_more_one: "thêm %{n}"
+screener.core_group_more_few: "thêm %{n}"
+screener.core_group_more_many: "thêm %{n}"
+screener.footer_cores_one: "%{n} lõi"
+screener.footer_cores_few: "%{n} lõi"
+screener.footer_cores_many: "%{n} lõi"
+screener.empty_query_and_vol: "Không có đồng nào khớp với “%{query}” (Vol. từ %{vol})"
+screener.empty_vol_filter: "Không có coin có Vol. từ %{vol} — hãy xóa bộ lọc"
+
+screener.window_title: "MoonTerminal — Bộ lọc"
+# Three different reasons the coin table can be empty, three different sentences. `screener.empty`
+# is the only one that asks for an action, so it is reserved for the only case where that action
+# helps: no core is connected at all. A connected core that has not published a book yet gets
+# `screener.empty_no_data`, and a core hidden by the workspace preset gets the shared
+# `workspace.scope.all_hidden` instead of either.
+screener.empty: "Chưa có dữ liệu thị trường — hãy kết nối core"
+screener.empty_no_data: "Chưa nhận được dữ liệu thị trường"
+# A fourth: rows WERE published and the bottom bar's controls — the Type and Listed lists, a text
+# or volume filter — left none of them.
+screener.empty_filtered: "Không có dòng nào khớp với bộ lọc hiện tại"
+# The cores ticked in the selector are all away: switched off, hidden, or still connecting. `%{all}`
+# is `screener.all_cores`, the selector's first row.
+screener.empty_cores_away: "Các core đã đánh dấu hiện chưa kết nối hoặc đang bị ẩn. Hãy chọn core khác bên dưới hoặc “%{all}”"
+# A fifth: the Listed list emptied the table while its answers are still on their way — the
+# cores connected under a minute ago. `%{n}` is the whole seconds left; `Listed` is the column's
+# title and stays as it is.
+screener.listed_collecting: "Listed vẫn đang được thu thập: còn %{n} giây"
+screener.coins: "coin"
+screener.all_cores: "Mọi core"
+screener.cores_n: "%{n} core"
+screener.columns: "Cột"
+screener.filters: "Bộ lọc"
+# The cross-listing column and the list that filters it. The three values are Moonbot's own words for its
+# `ListedType` strategy filter and stay English in the filter menu.
+screener.listed_both: "Both"
+screener.listed_spot_only: "Spot Only"
+screener.listed_futures_only: "Futures Only"
+
+# Short localized captions for Type and Listed cells.
+screener.kind_short_spot: "Spot"
+screener.kind_short_futures: "HĐ"
+screener.kind_short_quarterly: "Quý"
+screener.listed_short_both: "Cả hai"
+screener.listed_short_spot_only: "Spot"
+screener.listed_short_futures_only: "HĐ"
+screener.default_view: "Chế độ xem mặc định"
+screener.rows_per_core: "Mỗi lõi một dòng"
+screener.remember_selection: "Ghi nhớ lựa chọn"
+screener.remember_selection_tip: "Bộ lọc của thẻ “%{tab}” trở lại khi mở lại Bộ lọc và sau khi khởi động lại terminal: core, Type, Listed, coin và khối lượng"
+# The row menu's copy entries (#1164): every listed coin, or those from the top of the current sort
+# through the clicked row, as one comma-separated line. The menu shows the count; %{n} in the toast
+# is that count.
+screener.copy_coins_on_screen: "Sao chép coin trên màn hình"
+screener.copy_coins_through_row: "Sao chép coin đến dòng này"
+screener.coins_copied: "Đã sao chép %{n} coin"
+screener.d72h_compact_tip: "Dữ liệu từ lõi Compact: lõi chỉ giữ khoảng 25 giờ nến, nên đây là biến động trong khoảng 25 giờ, không phải 72"
+# The window's tabs. The second is the word the auto-figure levels go by (`auto_figures.kind.swing`).
+screener.tab.coin: "Coin"
+screener.tab.level: "Mức giá"
+screener.level.exchange: "Sàn"
+screener.level.all_exchanges: "Tất cả"
+screener.level.exchange_away: "chưa kết nối"
+screener.level.sort: "Sắp xếp"
+screener.level.sort_level: "Gần mức giá"
+screener.level.sort_volume: "Khối lượng 24h"
+screener.level.sort_range_24h: "Biên độ 24h"
+screener.level.sort_range_1h: "Biên độ 1h"
+# The list's events are named by `auto_figures.event.*`.
+screener.level.event: "Sự kiện"
+screener.level.any_event: "bất kỳ"
+screener.level.event_nowhere: "Hiện không coin nào trong số được chọn lọc có “%{event}”. Sự kiện hiện trên các nến đã đóng, việc tìm chạy mỗi phút một lần"
+screener.level.event_no_history: "Chưa có gì để tìm “%{event}”: các coin còn ít lịch sử ở khung thời gian đã chọn. Lịch sử tích lũy dần khi terminal chạy"
+screener.level.event_no_rows: "“%{event}” không có gì để tìm theo: không dòng hình tự động nào có dấu %{mark}"
+screener.level.event_no_kind: "Vùng nén không có gì để tìm theo: trong các hình tự động không có dòng “%{row}” mang dấu %{mark}. Có thể thêm bằng nút hình tự động ở trên"
+screener.level.min_volume: "KL tối thiểu 24h"
+screener.level.any_volume: "bất kỳ"
+screener.level.most_volatile: "Biến động nhất"
+screener.level.most_volatile_tip: "Chọn trong bao nhiêu coin biến động mạnh nhất 24 giờ. 0 — tất cả"
+screener.level.scanning: "Đang tìm coin gần các mức giá…"
+screener.level.nothing: "Không có coin nào khớp với sàn và khối lượng đã chọn ở trên"
+screener.level.no_rows: "“Gần mức giá” không có gì để tìm theo: không dòng hình tự động nào có dấu %{mark}. Coin được xếp theo khối lượng"
+screener.level.no_exchanges: "Chưa có sàn nào được kết nối"
+screener.level.no_candles: "Chưa có nến"
+screener.level.grid: "Lưới"
+screener.level.volume_bars: "Cột khối lượng"
+screener.level.figures: "Hình tự động: các đường dùng để chọn coin"
+screener.level.change_tip: "Thay đổi giá trong 24 giờ"
+screener.level.distance_tip: "Đến mức gần nhất: theo phần trăm giá và theo ATR, biên độ trung bình của một nến"
+# An alert set from a cell of the grid, and the frame that blinks when a coin comes into it.
+screener.level.alert_tip: "Đặt cảnh báo tại mức giá, %{price}"
+screener.level.alert_set: "Đã có cảnh báo tại %{price}. Kéo đường để di chuyển, nhấp chuột phải vào đường để gỡ"
+screener.level.alert_place: "Cảnh báo tại %{price}"
+screener.level.alert_remove: "Xóa cảnh báo tại %{price}"
+screener.level.arrival_flash: "%{tab}: nháy khung của coin mới"
+screener.level.arrival_flash_tip: "Khi bộ lọc đưa coin khác vào lưới, biểu đồ của coin đó nháy một lúc, như biểu đồ vừa mở"
+# The gear's popup. Its first section is what a click on a coin opens; the four answers finish the
+# title's sentence.
+screener.settings.title: "Cài đặt bộ lọc"
+screener.open.title: "Nhấp vào coin sẽ mở"
+screener.open.coin: "Chỉ coin này"
+screener.open.pair: "Futures và spot của coin trên cùng sàn"
+screener.open.all: "Coin trên mọi sàn đã kết nối"
+screener.open.ticked: "Coin trên các sàn đã đánh dấu"
+screener.open.no_exchanges: "Chưa có sàn nào được kết nối"

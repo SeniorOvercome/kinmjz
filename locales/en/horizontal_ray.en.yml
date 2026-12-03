@@ -1,0 +1,5 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+_version: 1
+alerts.fig.horizontal_ray: "Horizontal Ray"
+hotkeys.draw_horizontal_ray: "Horizontal Ray"
+hotkeys.draw_horizontal_ray_hint: "One click sets the origin and price of a rightward ray. Press again to disarm the tool."

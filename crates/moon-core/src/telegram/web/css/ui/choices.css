@@ -1,0 +1,60 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* Choice rows: the scale and mode menus, Settings → Chart.
+   Loaded in the order index.html lists (assets.rs ASSETS): equal rules in a later sheet win,
+   so a rule moves to another sheet only if no earlier rule it could meet changes order. */
+
+/* Choice rows: the scale and mode menus, Settings → Chart. */
+.settings-choices {
+    display: grid;
+    gap: var(--sp-1);
+    margin-bottom: var(--sp-2-5);
+}
+
+.settings-sub {
+    margin-top: var(--sp-2-5);
+}
+
+/* Inside a settings card a group's title and its choices keep the card's inset, as its rows do;
+   without it they ran into the card's edge. */
+.settings-card > .settings-sub,
+.settings-card > .settings-choices {
+    padding-left: var(--sp-4);
+    padding-right: var(--sp-4);
+}
+
+/* Short choices (the grid's brightness, the tape's window) sit side by side. */
+.settings-choices.short {
+    grid-template-columns: repeat(auto-fit, minmax(calc(72 * var(--px)), 1fr));
+}
+
+/* Four scale modes form complete rows even when only three short labels would fit. */
+[data-settings-scale] .settings-choices.short {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 540px) {
+    [data-settings-scale] .settings-choices.short {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.settings-choices.short .settings-choice {
+    justify-items: center;
+    text-align: center;
+}
+
+.settings-choice {
+    display: grid;
+    gap: var(--sp-0-5);
+    width: 100%;
+    min-height: var(--tap);
+    padding: var(--sp-1-5) var(--sp-2-5);
+    border: 1px solid var(--line);
+    border-radius: var(--sp-2);
+    text-align: left;
+}
+
+.settings-choice.on {
+    border-color: var(--accent);
+    background: var(--tint);
+}

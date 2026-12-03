@@ -1,0 +1,102 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* The open orders pane: prices, results and status badges.
+   Loaded in the order index.html lists (assets.rs ASSETS): equal rules in a later sheet win,
+   so a rule moves to another sheet only if no earlier rule it could meet changes order. */
+
+/* Figures and the disclosure arrow stay together when the price line wraps. */
+.order-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1-5);
+    padding-block: var(--sp-2);
+    cursor: pointer;
+}
+
+.order-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-row .order-top {
+    flex-wrap: wrap;
+    gap: var(--sp-1-5);
+    justify-content: flex-start;
+}
+
+/* Word labels inside the mono figures read in the UI face, without the mono's wide tracking. */
+.order-row .k {
+    font-family: var(--font-ui);
+}
+
+.order-row .order-top .name {
+    flex: 0 1 auto;
+    max-width: none;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: var(--fs-label);
+}
+
+/* Position side badge (LONG / SHORT) on order rows, trade rows and the trade sheet. */
+.order-side {
+    padding: var(--sp-0-25) var(--sp-1);
+    border-radius: var(--r-ctl);
+    background: var(--tint);
+    font-family: var(--font-mono);
+    font-size: var(--fs-mini);
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.order-side.pos {
+    color: var(--pos);
+}
+
+.order-side.neg {
+    color: var(--neg);
+}
+
+.order-armed {
+    color: var(--danger);
+    background: var(--danger-fill);
+    overflow-wrap: anywhere;
+}
+
+.order-figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 42%;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.order-change {
+    font-size: var(--fs-caption);
+}
+
+.order-change .k {
+    display: block;
+    margin: 0;
+}
+
+.order-row .chev {
+    width: auto;
+    font-size: var(--fs-chevron);
+}
+
+.order-row .order-flow {
+    font-size: var(--fs-small);
+    column-gap: var(--sp-1);
+}
+
+.order-row .order-bit {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.order-bit .num {
+    display: inline-block;
+    max-width: 100%;
+}

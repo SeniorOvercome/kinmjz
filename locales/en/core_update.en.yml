@@ -1,0 +1,125 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+# Core Status panel: per-core update-queue phase badges/tooltips and the fleet-wide footer
+# counters. Separate from `update.yml`, which is the TERMINAL's own self-update namespace.
+_version: 1
+
+# --- Per-core phase, shown as a badge beside the reported build and as its hover text ---
+core_update.phase.queued: "Queued"
+core_update.phase.held: "Held — lane busy"
+core_update.phase.sent: "Command sent"
+core_update.phase.waiting: "Waiting for the core to start"
+core_update.phase.succeeded: "Updated"
+core_update.phase.unchanged: "Version unchanged"
+core_update.phase.other_build: "Different build installed: %{got} instead of %{expected}"
+core_update.phase.failed.not_sent: "Command failed to send"
+core_update.phase.failed.never_dropped: "Core never dropped for the update"
+core_update.phase.failed.not_ready: "Never came back online in time to be sent the update"
+core_update.phase.failed.timeout: "Did not come back after the update — timed out"
+core_update.phase.failed.gone: "Core's endpoint became unknown"
+core_update.phase.failed.abandoned: "Abandoned when the application quit"
+core_update.phase.failed.rejected: "Core refused the requested build name"
+core_update.phase.failed.core_error: "The core reported an update error"
+core_update.phase.failed.core_error_text: "Update failed on the core: %{error}"
+core_update.phase.updated_to: "Updated to %{version}"
+
+# --- Addressed update (MoonBot 7.73 N6+): the stage the core reports for this request ---
+core_update.stage.requested: "Request sent"
+core_update.stage.downloading: "Downloading the version"
+core_update.stage.preparing: "Preparing the update"
+core_update.stage.closing: "The core is shutting down"
+core_update.stage.package_ready: "Package ready"
+
+# --- Unverified: the update finished but the terminal could not confirm the returned build ---
+core_update.phase.unverified.unavailable: "Build not verified — reconnect unavailable"
+core_update.phase.unverified.timeout: "Build not verified — the core did not come back in time"
+
+# --- Fleet-wide footer counters, drawn only while a campaign is active ---
+core_update.summary.updating: "updating"
+core_update.summary.queued: "queued"
+core_update.summary.failed: "failed"
+
+# --- Updates list (Core Status "Updates" mode): columns, empty state, target wording ---
+core_update.col.time: "Time"
+core_update.col.core: "Core"
+core_update.col.server: "Server"
+core_update.col.from_to: "From → to"
+core_update.col.target: "Target"
+core_update.col.outcome: "Outcome"
+core_update.col.duration: "Duration"
+core_update.list_empty: "No update history"
+core_update.target.release: "Release"
+core_update.target.named: "Beta %{name}"
+# --- Hover-revealed row/server update control (shared control, controls/core_update) ---
+core_update.row.action: "Update this core to release"
+core_update.server.action_one: "Update %{n} core on this server to release"
+core_update.server.action_few: "Update %{n} cores on this server to release"
+core_update.server.action_many: "Update %{n} cores on this server to release"
+core_update.retry: "Retry the update"
+core_update.skipped_offline: "%{n} offline"
+core_update.skipped_already_one: "%{n} already updating"
+core_update.skipped_already_few: "%{n} already updating"
+core_update.skipped_already_many: "%{n} already updating"
+core_update.skipped_current: "%{n} already on this build"
+# A release press replaces a lettered (test) build; builds lists the distinct letters.
+core_update.release_replaces_test_one: "%{n} core runs test build %{builds} — the release replaces it"
+core_update.release_replaces_test_few: "%{n} cores run test build %{builds} — the release replaces it"
+core_update.release_replaces_test_many: "%{n} cores run test build %{builds} — the release replaces it"
+# A press that queued nothing at all; reasons joins the skipped_* phrases above.
+core_update.notice.none: "Nothing was queued: %{reasons}."
+core_update.notice.partial: "Queued: %{n}; skipped: %{reasons}."
+# --- Footer fleet-wide bulk actions and their single shared confirm ---
+core_update.fleet.all: "Update all to release"
+core_update.fleet.behind_none: "No core has a newer release of its own downloaded"
+core_update.fleet.behind_blocked: "Lagging cores are already updating, offline, or not selected"
+core_update.fleet.named: "To a build…"
+core_update.confirm.title: "Update cores"
+# The question is composed: cores and servers are the counted phrases below.
+core_update.confirm.cores_one: "%{n} core"
+core_update.confirm.cores_few: "%{n} cores"
+core_update.confirm.cores_many: "%{n} cores"
+core_update.confirm.servers_one: "on %{n} server"
+core_update.confirm.servers_few: "on %{n} servers"
+core_update.confirm.servers_many: "on %{n} servers"
+core_update.confirm.q_release: "Update %{cores} %{servers} to release?"
+core_update.confirm.q_named: "Update %{cores} %{servers} to the build named below?"
+core_update.confirm.lanes: "Updates run in parallel across servers — no more than one core at a time per server."
+core_update.confirm.release_what: "Each core installs its own release — one already downloaded or one it downloads itself; not the newest build on this page and not a test build."
+# --- Row context menu: the ordinary release update, and the named beta/test build one level
+# deeper (a free-text prompt -- MoonProto has no list of available builds to offer) ---
+core_update.menu.release: "Update to release"
+core_update.menu.named: "Update to a named version…"
+core_update.menu.named_prompt: "Build name for %{core}:"
+core_update.menu.release_n_one: "Update %{n} core to release"
+core_update.menu.release_n_few: "Update %{n} cores to release"
+core_update.menu.release_n_many: "Update %{n} cores to release"
+core_update.menu.named_n_one: "Update %{n} core to a named version…"
+core_update.menu.named_n_few: "Update %{n} cores to a named version…"
+core_update.menu.named_n_many: "Update %{n} cores to a named version…"
+core_update.menu.named_prompt_n_one: "Build name for %{n} core:"
+core_update.menu.named_prompt_n_few: "Build name for %{n} cores:"
+core_update.menu.named_prompt_n_many: "Build name for %{n} cores:"
+core_update.confirm.named_prompt: "Build name:"
+# The placeholder is the bare example name; the hint under the field spells out every form.
+core_update.menu.named_ph: "MoonBot-F8"
+core_update.menu.named_hint: "Any of the three forms works:"
+core_update.menu.named_hint_all: "%{all} adds no cores here: only the cores in this window are updated."
+# The latest test build a 7.73 N8+ core reports, offered beside the build-name field.
+core_update.test_build.latest: "Latest test build:"
+core_update.test_build.fill_tip: "Put %{name} into the field"
+core_update.test_build.checking: "The core is checking for a test build…"
+core_update.test_build.failed: "Could not check for a test build: %{error}"
+core_update.test_build.failed_bare: "Could not check for a test build"
+core_update.test_build.none_new: "No new test build"
+core_update.test_build.check_now: "Check now"
+core_update.test_build.check_tip: "The core checks by itself once an hour. This asks it to check now; nothing is downloaded or installed."
+core_update.menu.unavailable: "Unavailable — core not ready or already updating"
+# --- A release asked for by its number (7.74) in the build field ---
+core_update.phase.failed.version_not_found: "The core did not find build %{name} on the MoonBot server"
+core_update.phase.failed.version_not_found_bare: "The core did not find this build on the MoonBot server"
+core_update.phase.failed.already_on_release: "The core already runs %{running}, not older than %{wanted}: an older release cannot be installed, MoonBot keeps only the current one"
+core_update.phase.failed.release_not_prepared: "No release package %{wanted} is prepared on the core; prepared: %{prepared}. Use “Update to release”"
+core_update.phase.prepared_none: "none"
+core_update.phase.failed.wrong_release: "The core updated, but to %{landed} instead of %{wanted}"
+core_update.target.release_version: "Release %{version}"
+core_update.menu.release_hint: "Or a release by its number:"
+core_update.menu.release_only_current: "Only the current release can be installed: MoonBot does not keep older ones."

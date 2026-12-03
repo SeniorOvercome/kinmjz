@@ -1,0 +1,51 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "moon-station"
+version = "0.1.0"
+edition = "2021"
+description = "Headless MoonTerminal station: report replica, order traces and the trade tape around every trade, without a window."
+publish = false
+
+[[bin]]
+name = "moon-station"
+path = "src/main.rs"
+
+[dependencies]
+# Without `desktop`: no OS keyring, so no D-Bus on Linux — the station's core keys come from
+# its systemd credentials, not from the terminal's `servers.enc`. A desktop host that wants to
+# run the probe against a copy of the terminal's `cfg/` turns `terminal-config` on.
+moon-core = { path = "../moon-core", default-features = false }
+# The bot and the Mini App, as the terminal runs them; built on moon-core without `desktop` too.
+moon-tg = { path = "../moon-tg" }
+# AI access: the tools, their dispatch and transports; built on moon-core without `desktop` too.
+moon-ai = { path = "../moon-ai" }
+anyhow = "1"
+# Zone ids pushed by the terminal are resolved through moon-core's jiff database (bundled + zoneinfo).
+jiff = { version = "0.2.35", default-features = false, features = ["std"] }
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+zeroize = "1"
+
+[target.'cfg(unix)'.dependencies]
+signal-hook = { version = "0.4", default-features = false }
+# `statvfs`: the free space of the data root's filesystem, for `status`.
+libc = "0.2"
+
+[features]
+# Read the cores from a copy of the terminal's `cfg/servers.enc` when no `station.toml` is
+# present, or when it lists no `[[core]]` (its `[tape]` and `[update]` still apply) — a development convenience on the terminal's own machine, where the keyring holds
+# the file's machine key.
+terminal-config = ["moon-core/desktop"]
+
+[lints]
+workspace = true
+
+# The local agent's tests hold an answer back (`local_agent/tests.rs`).
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+tokio = { version = "1", features = ["sync"] }
+
+[dev-dependencies]
+moon-core = { path = "../moon-core", default-features = false, features = ["test-support"] }
+moon-ai = { path = "../moon-ai", features = ["test-support"] }

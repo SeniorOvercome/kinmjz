@@ -1,0 +1,125 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# Core Status panel: per-core update-queue phase badges/tooltips and the fleet-wide footer
+# counters. Separate from `update.yml`, which is the TERMINAL's own self-update namespace.
+_version: 1
+
+# --- Per-core phase, shown as a badge beside the reported build and as its hover text ---
+core_update.phase.queued: "Trong hàng"
+core_update.phase.held: "Đang giữ — làn bận"
+core_update.phase.sent: "Đã gửi lệnh"
+core_update.phase.waiting: "Đang chờ core khởi động"
+core_update.phase.succeeded: "Đã cập nhật"
+core_update.phase.unchanged: "Phiên bản không đổi"
+core_update.phase.other_build: "Đã cài đặt bản dựng khác: %{got} thay vì %{expected}"
+core_update.phase.failed.not_sent: "Không gửi được lệnh"
+core_update.phase.failed.never_dropped: "Core không ngắt để cập nhật"
+core_update.phase.failed.not_ready: "Không trở lại trực tuyến kịp để nhận bản cập nhật"
+core_update.phase.failed.timeout: "Không trở lại sau cập nhật — hết thời gian"
+core_update.phase.failed.gone: "Điểm cuối của core không còn xác định"
+core_update.phase.failed.abandoned: "Bỏ dở khi ứng dụng thoát"
+core_update.phase.failed.rejected: "Core từ chối tên bản dựng được yêu cầu"
+core_update.phase.failed.core_error: "Core báo lỗi cập nhật"
+core_update.phase.failed.core_error_text: "Cập nhật thất bại trên core: %{error}"
+core_update.phase.updated_to: "Đã cập nhật lên %{version}"
+
+# --- Addressed update (MoonBot 7.73 N6+): the stage the core reports for this request ---
+core_update.stage.requested: "Đã gửi yêu cầu"
+core_update.stage.downloading: "Đang tải phiên bản"
+core_update.stage.preparing: "Đang chuẩn bị cập nhật"
+core_update.stage.closing: "Core đang tắt"
+core_update.stage.package_ready: "Gói đã sẵn sàng"
+
+# --- Unverified: the update finished but the terminal could not confirm the returned build ---
+core_update.phase.unverified.unavailable: "Chưa xác minh bản dựng — không kết nối lại được"
+core_update.phase.unverified.timeout: "Chưa xác minh bản dựng — core không trở lại kịp"
+
+# --- Fleet-wide footer counters, drawn only while a campaign is active ---
+core_update.summary.updating: "đang cập nhật"
+core_update.summary.queued: "trong hàng"
+core_update.summary.failed: "lỗi"
+
+# --- Updates list (Core Status "Updates" mode): columns, empty state, target wording ---
+core_update.col.time: "Giờ"
+core_update.col.core: "Core"
+core_update.col.server: "Máy chủ"
+core_update.col.from_to: "Từ → sang"
+core_update.col.target: "Đích"
+core_update.col.outcome: "Kết quả"
+core_update.col.duration: "Thời lượng"
+core_update.list_empty: "Chưa có lịch sử cập nhật"
+core_update.target.release: "Bản phát hành"
+core_update.target.named: "Bản beta %{name}"
+# --- Hover-revealed row/server update control (shared control, controls/core_update) ---
+core_update.row.action: "Cập nhật core này lên bản phát hành"
+core_update.server.action_one: "Cập nhật %{n} core trên máy chủ này lên bản phát hành"
+core_update.server.action_few: "Cập nhật %{n} core trên máy chủ này lên bản phát hành"
+core_update.server.action_many: "Cập nhật %{n} core trên máy chủ này lên bản phát hành"
+core_update.retry: "Thử cập nhật lại"
+core_update.skipped_offline: "%{n} ngoại tuyến"
+core_update.skipped_already_one: "%{n} đang cập nhật"
+core_update.skipped_already_few: "%{n} đang cập nhật"
+core_update.skipped_already_many: "%{n} đang cập nhật"
+core_update.skipped_current: "%{n} đã ở bản này"
+# A release press replaces a lettered (test) build; builds lists the distinct letters.
+core_update.release_replaces_test_one: "%{n} core đang chạy bản thử nghiệm %{builds} — bản phát hành sẽ thay thế nó"
+core_update.release_replaces_test_few: "%{n} core đang chạy bản thử nghiệm %{builds} — bản phát hành sẽ thay thế nó"
+core_update.release_replaces_test_many: "%{n} core đang chạy bản thử nghiệm %{builds} — bản phát hành sẽ thay thế nó"
+# A press that queued nothing at all; reasons joins the skipped_* phrases above.
+core_update.notice.none: "Không có gì được xếp hàng: %{reasons}."
+core_update.notice.partial: "Đã xếp hàng: %{n}; bỏ qua: %{reasons}."
+# --- Footer fleet-wide bulk actions and their single shared confirm ---
+core_update.fleet.all: "Cập nhật tất cả lên bản phát hành"
+core_update.fleet.behind_none: "Không core nào đã tự tải bản phát hành mới hơn cho chính nó"
+core_update.fleet.behind_blocked: "Các core tụt lại đang cập nhật, không trực tuyến hoặc chưa được chọn"
+core_update.fleet.named: "Tới một bản dựng…"
+core_update.confirm.title: "Cập nhật core"
+# The question is composed: cores and servers are the counted phrases below.
+core_update.confirm.cores_one: "%{n} core"
+core_update.confirm.cores_few: "%{n} core"
+core_update.confirm.cores_many: "%{n} core"
+core_update.confirm.servers_one: "trên %{n} máy chủ"
+core_update.confirm.servers_few: "trên %{n} máy chủ"
+core_update.confirm.servers_many: "trên %{n} máy chủ"
+core_update.confirm.q_release: "Cập nhật %{cores} %{servers} lên bản phát hành?"
+core_update.confirm.q_named: "Cập nhật %{cores} %{servers} lên bản dựng ghi bên dưới?"
+core_update.confirm.lanes: "Cập nhật chạy song song giữa các máy chủ — không quá một core mỗi lần trên mỗi máy chủ."
+core_update.confirm.release_what: "Mỗi core sẽ cài bản phát hành của riêng nó — đã tải hoặc sẽ tự tải; không phải bản dựng mới nhất trên trang này cũng không phải bản thử nghiệm."
+# --- Row context menu: the ordinary release update, and the named beta/test build one level
+# deeper (a free-text prompt -- MoonProto has no list of available builds to offer) ---
+core_update.menu.release: "Cập nhật lên bản phát hành"
+core_update.menu.named: "Cập nhật lên phiên bản đặt tên…"
+core_update.menu.named_prompt: "Tên bản dựng cho %{core}:"
+core_update.menu.release_n_one: "Cập nhật %{n} core lên bản phát hành"
+core_update.menu.release_n_few: "Cập nhật %{n} core lên bản phát hành"
+core_update.menu.release_n_many: "Cập nhật %{n} core lên bản phát hành"
+core_update.menu.named_n_one: "Cập nhật %{n} core lên phiên bản đặt tên…"
+core_update.menu.named_n_few: "Cập nhật %{n} core lên phiên bản đặt tên…"
+core_update.menu.named_n_many: "Cập nhật %{n} core lên phiên bản đặt tên…"
+core_update.menu.named_prompt_n_one: "Tên bản dựng cho %{n} core:"
+core_update.menu.named_prompt_n_few: "Tên bản dựng cho %{n} core:"
+core_update.menu.named_prompt_n_many: "Tên bản dựng cho %{n} core:"
+core_update.confirm.named_prompt: "Tên bản dựng:"
+# The placeholder is the bare example name; the hint under the field spells out every form.
+core_update.menu.named_ph: "MoonBot-F8"
+core_update.menu.named_hint: "Dùng được bất kỳ dạng nào trong ba dạng:"
+core_update.menu.named_hint_all: "%{all} ở đây không thêm core: chỉ các core trong cửa sổ này được cập nhật."
+# The latest test build a 7.73 N8+ core reports, offered beside the build-name field.
+core_update.test_build.latest: "Bản thử nghiệm mới nhất:"
+core_update.test_build.fill_tip: "Điền %{name} vào ô"
+core_update.test_build.checking: "Core đang kiểm tra bản thử nghiệm…"
+core_update.test_build.failed: "Không kiểm tra được bản thử nghiệm: %{error}"
+core_update.test_build.failed_bare: "Không kiểm tra được bản thử nghiệm"
+core_update.test_build.none_new: "Không có bản thử nghiệm mới"
+core_update.test_build.check_now: "Kiểm tra ngay"
+core_update.test_build.check_tip: "Core tự kiểm tra mỗi giờ một lần. Nút này yêu cầu kiểm tra ngay; không tải xuống hay cài đặt gì."
+core_update.menu.unavailable: "Không dùng được — core chưa sẵn sàng hoặc đang cập nhật"
+# --- A release asked for by its number (7.74) in the build field ---
+core_update.phase.failed.version_not_found: "Core không tìm thấy bản dựng %{name} trên máy chủ MoonBot"
+core_update.phase.failed.version_not_found_bare: "Core không tìm thấy bản dựng này trên máy chủ MoonBot"
+core_update.phase.failed.already_on_release: "Core đã chạy %{running}, không cũ hơn %{wanted}: không thể cài bản phát hành cũ hơn, MoonBot chỉ giữ bản hiện tại"
+core_update.phase.failed.release_not_prepared: "Core chưa chuẩn bị gói phát hành %{wanted}; đã chuẩn bị: %{prepared}. Hãy dùng «Cập nhật lên bản phát hành»"
+core_update.phase.prepared_none: "không có"
+core_update.phase.failed.wrong_release: "Core đã cập nhật, nhưng lên %{landed} thay vì %{wanted}"
+core_update.target.release_version: "Bản phát hành %{version}"
+core_update.menu.release_hint: "Hoặc một bản phát hành theo số:"
+core_update.menu.release_only_current: "Chỉ cài được bản phát hành hiện tại: MoonBot không giữ các bản cũ."

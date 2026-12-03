@@ -1,0 +1,112 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# Screener window with a Moonbot-style coin table.
+# Column headers (Vol./ASK/Funding/…) are Moonbot domain tokens and remain untranslated in code.
+_version: 1
+
+screener.core_group_one: "%{n} ядро"
+screener.core_group_few: "%{n} ядра"
+screener.core_group_many: "%{n} ядер"
+screener.core_group_more_one: "ещё %{n}"
+screener.core_group_more_few: "ещё %{n}"
+screener.core_group_more_many: "ещё %{n}"
+screener.footer_cores_one: "%{n} ядро"
+screener.footer_cores_few: "%{n} ядра"
+screener.footer_cores_many: "%{n} ядер"
+screener.empty_query_and_vol: "Нет монет по запросу «%{query}» (Vol. от %{vol})"
+screener.empty_vol_filter: "Нет монет с Vol. от %{vol} — очистите фильтр"
+
+screener.window_title: "MoonTerminal — Скринер"
+# Three different reasons the coin table can be empty, three different sentences. `screener.empty`
+# is the only one that asks for an action, so it is reserved for the only case where that action
+# helps: no core is connected at all. A connected core that has not published a book yet gets
+# `screener.empty_no_data`, and a core hidden by the workspace preset gets the shared
+# `workspace.scope.all_hidden` instead of either.
+screener.empty: "Нет рыночных данных — подключите ядро"
+screener.empty_no_data: "Рыночные данные ещё не получены"
+# A fourth: rows WERE published and the bottom bar's controls — the Type and Listed lists, a text
+# or volume filter — left none of them.
+screener.empty_filtered: "Под выбранные фильтры нет строк"
+# The cores ticked in the selector are all away: switched off, hidden, or still connecting. `%{all}`
+# is `screener.all_cores`, the selector's first row.
+screener.empty_cores_away: "Отмеченные ядра сейчас не подключены или скрыты. Отметьте внизу другие или «%{all}»"
+# A fifth: the Listed list emptied the table while its answers are still on their way — the
+# cores connected under a minute ago. `%{n}` is the whole seconds left; `Listed` is the column's
+# title and stays as it is.
+screener.listed_collecting: "Listed ещё собирается: осталось %{n} с"
+screener.coins: "монет"
+screener.all_cores: "Все ядра"
+screener.cores_n: "Ядер: %{n}"
+screener.columns: "Колонки"
+screener.filters: "Фильтры"
+# The cross-listing column and the list that filters it. The three values are Moonbot's own words for its
+# `ListedType` strategy filter and stay English in the filter menu.
+screener.listed_both: "Both"
+screener.listed_spot_only: "Spot Only"
+screener.listed_futures_only: "Futures Only"
+
+# Short localized captions for Type and Listed cells.
+screener.kind_short_spot: "Spot"
+screener.kind_short_futures: "Fut"
+screener.kind_short_quarterly: "Quart"
+screener.listed_short_both: "Обе"
+screener.listed_short_spot_only: "Спот"
+screener.listed_short_futures_only: "Фьюч"
+screener.default_view: "Вид по умолчанию"
+screener.rows_per_core: "Строка на каждое ядро"
+screener.remember_selection: "Запоминать выбор"
+screener.remember_selection_tip: "Фильтры вкладки «%{tab}» вернутся, когда Скринер откроется снова, и после перезапуска терминала: ядра, Type, Listed, монета и объём"
+# The row menu's copy entries (#1164): every listed coin, or those from the top of the current sort
+# through the clicked row, as one comma-separated line. The menu shows the count; %{n} in the toast
+# is that count.
+screener.copy_coins_on_screen: "Копировать монеты на экране"
+screener.copy_coins_through_row: "Копировать монеты до этой строки"
+screener.coins_copied: "Скопировано монет: %{n}"
+screener.d72h_compact_tip: "Данные с Compact-ядра: оно хранит около 25 ч свечей, поэтому здесь движение примерно за 25 ч, а не за 72"
+# The window's tabs. The second is the word the auto-figure levels go by (`auto_figures.kind.swing`).
+screener.tab.coin: "Монеты"
+screener.tab.level: "Уровни"
+screener.level.exchange: "Биржа"
+screener.level.all_exchanges: "Все"
+screener.level.exchange_away: "не подключена"
+screener.level.sort: "Сортировка"
+screener.level.sort_level: "У уровня"
+screener.level.sort_volume: "Объём 24ч"
+screener.level.sort_range_24h: "Размах 24ч"
+screener.level.sort_range_1h: "Размах 1ч"
+# The list's events are named by `auto_figures.event.*`.
+screener.level.event: "Событие"
+screener.level.any_event: "любое"
+screener.level.event_nowhere: "Сейчас события «%{event}» нет ни у одной монеты из отбора. События видны по закрытым барам, поиск идёт раз в минуту"
+screener.level.event_no_history: "Искать «%{event}» пока не в чем: у монет мало истории на выбранном таймфрейме. Она копится, пока терминал работает"
+screener.level.event_no_rows: "«%{event}» искать не по чему: ни у одной строки автофигур нет отметки %{mark}"
+screener.level.event_no_kind: "Поджим искать не по чему: среди автофигур нет строки «%{row}» с отметкой %{mark}. Её можно добавить кнопкой автофигур выше"
+screener.level.min_volume: "Мин. объём 24ч"
+screener.level.any_volume: "любой"
+screener.level.most_volatile: "Самые волатильные"
+screener.level.most_volatile_tip: "Сколько самых волатильных за 24 часа монет брать в отбор. 0 — все"
+screener.level.scanning: "Ищем монеты у уровней…"
+screener.level.nothing: "Под выбранные биржу и объём не подходит ни одна монета"
+screener.level.no_rows: "«У уровня» подбирать не по чему: ни у одной строки автофигур нет отметки %{mark}. Монеты идут по объёму"
+screener.level.no_exchanges: "Биржи ещё не подключены"
+screener.level.no_candles: "Свечей пока нет"
+screener.level.grid: "Сетка"
+screener.level.volume_bars: "Бары объёма"
+screener.level.figures: "Автофигуры: линии, по которым подбираются монеты"
+screener.level.change_tip: "Изменение цены за 24 часа"
+screener.level.distance_tip: "До ближайшего уровня: в процентах цены и в ATR, средних размахах бара"
+# An alert set from a cell of the grid, and the frame that blinks when a coin comes into it.
+screener.level.alert_tip: "Поставить алерт на уровень, %{price}"
+screener.level.alert_set: "На %{price} уже стоит алерт. Перетащите линию, чтобы передвинуть, снять — правым кликом по ней"
+screener.level.alert_place: "Алерт на %{price}"
+screener.level.alert_remove: "Удалить алерт на %{price}"
+screener.level.arrival_flash: "%{tab}: мигать рамкой у новой монеты"
+screener.level.arrival_flash_tip: "Когда подбор ставит в сетку другую монету, её график недолго мигает, как только что открытый"
+# The gear's popup. Its first section is what a click on a coin opens; the four answers finish the
+# title's sentence.
+screener.settings.title: "Настройки скринера"
+screener.open.title: "Клик по монете открывает"
+screener.open.coin: "Только эту монету"
+screener.open.pair: "Её фьючерс и спот на этой же бирже"
+screener.open.all: "Монету на всех подключённых биржах"
+screener.open.ticked: "Монету на отмеченных биржах"
+screener.open.no_exchanges: "Биржи ещё не подключены"

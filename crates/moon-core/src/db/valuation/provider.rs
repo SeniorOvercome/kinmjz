@@ -1,0 +1,660 @@
+//! HTTP adapter for public spot-candle providers.
+
+use std::collections::BTreeMap;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use serde_json::Value;
+
+use moon_report_model::valuation::source::{FetchFailure, SpotCandle, SpotRateSource};
+
+#[cfg(test)]
+mod tests;
+
+/// Maximum lifetime of one Hyperliquid spot-universe snapshot.
+const HYPERLIQUID_META_TTL: Duration = Duration::from_secs(5 * 60);
+
+/// Production HTTP implementation of the canonical spot-rate boundary.
+pub(crate) struct HttpSpotRateSource {
+    agent: ureq::Agent,
+    /// Last public request start, shared across every provider route.
+    last_request: Mutex<Option<Instant>>,
+    /// Fetch time and Hyperliquid neutral pair to dynamic `@universe-index` mapping.
+    hyperliquid_markets: Mutex<Option<(Instant, BTreeMap<String, String>)>>,
+}
+
+impl HttpSpotRateSource {
+    /// Build an HTTPS-only client with a bounded global request timeout.
+    ///
+    /// Returns:
+    ///     Public-market-data client suitable for the dedicated valuation worker.
+    pub(crate) fn new() -> Self {
+        let config = ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(15)))
+            .https_only(true)
+            .http_status_as_error(false)
+            .build();
+        Self {
+            agent: ureq::Agent::new_with_config(config),
+            last_request: Mutex::new(None),
+            hyperliquid_markets: Mutex::new(None),
+        }
+    }
+
+    /// Pace public requests so sparse historical backfills cannot burst into exchange IP limits.
+    fn pace_request(&self) {
+        const MIN_INTERVAL: Duration = Duration::from_millis(100);
+        let mut last = self
+            .last_request
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(previous) = *last {
+            std::thread::sleep(MIN_INTERVAL.saturating_sub(previous.elapsed()));
+        }
+        *last = Some(Instant::now());
+    }
+
+    /// Request one Binance Spot minute range and parse its array response.
+    ///
+    /// Args:
+    ///     symbol: Uppercase spot symbol.
+    ///     start_minute_utc: First UTC minute start in Unix seconds.
+    ///     end_minute_utc: Last UTC minute start in Unix seconds.
+    ///
+    /// Returns:
+    ///     Available candles or classified route failure.
+    fn binance(
+        &self,
+        symbol: &str,
+        start_minute_utc: i64,
+        end_minute_utc: i64,
+    ) -> Result<Vec<SpotCandle>, FetchFailure> {
+        self.pace_request();
+        let start_ms = start_minute_utc.saturating_mul(1_000);
+        let end_ms = end_minute_utc.saturating_mul(1_000).saturating_add(59_999);
+        let limit = range_limit(start_minute_utc, end_minute_utc);
+        let response = self
+            .agent
+            .get("https://data-api.binance.vision/api/v3/klines")
+            .query("symbol", symbol)
+            .query("interval", "1m")
+            .query("startTime", start_ms.to_string())
+            .query("endTime", end_ms.to_string())
+            .query("limit", limit.to_string())
+            .call()
+            .map_err(classify_http_error)?;
+        let status = response.status().as_u16();
+        let value = read_response(response, "binance")?;
+        classify_binance_status(status, &value)?;
+        parse_binance(&value, start_minute_utc, end_minute_utc)
+    }
+
+    /// Request one Bybit Spot minute range and parse its reverse-ordered envelope.
+    ///
+    /// Args:
+    ///     symbol: Uppercase spot symbol.
+    ///     start_minute_utc: First UTC minute start in Unix seconds.
+    ///     end_minute_utc: Last UTC minute start in Unix seconds.
+    ///
+    /// Returns:
+    ///     Available candles or classified route failure.
+    fn bybit(
+        &self,
+        symbol: &str,
+        start_minute_utc: i64,
+        end_minute_utc: i64,
+    ) -> Result<Vec<SpotCandle>, FetchFailure> {
+        self.pace_request();
+        let start_ms = start_minute_utc.saturating_mul(1_000);
+        let end_ms = end_minute_utc.saturating_mul(1_000).saturating_add(59_999);
+        let limit = range_limit(start_minute_utc, end_minute_utc);
+        let response = self
+            .agent
+            .get("https://api.bybit.com/v5/market/kline")
+            .query("category", "spot")
+            .query("symbol", symbol)
+            .query("interval", "1")
+            .query("start", start_ms.to_string())
+            .query("end", end_ms.to_string())
+            .query("limit", limit.to_string())
+            .call()
+            .map_err(classify_http_error)?;
+        let status = response.status().as_u16();
+        let value = read_response(response, "bybit")?;
+        if !(200..300).contains(&status) {
+            return Err(FetchFailure::Transient(format!("bybit HTTP {status}")));
+        }
+        parse_bybit(&value, start_minute_utc, end_minute_utc)
+    }
+
+    /// Execute one paced Hyperliquid public-info request.
+    ///
+    /// Args:
+    ///     payload: JSON request body accepted by the public info endpoint.
+    ///
+    /// Returns:
+    ///     Decoded successful response or a classified provider failure.
+    fn hyperliquid_info(&self, payload: Value) -> Result<Value, FetchFailure> {
+        self.pace_request();
+        let response = self
+            .agent
+            .post("https://api.hyperliquid.xyz/info")
+            .send_json(payload)
+            .map_err(classify_http_error)?;
+        let status = response.status().as_u16();
+        let value = read_response(response, "hyperliquid")?;
+        if !(200..300).contains(&status) {
+            return Err(FetchFailure::Transient(format!(
+                "hyperliquid HTTP {status}"
+            )));
+        }
+        Ok(value)
+    }
+
+    /// Discover one Hyperliquid spot market without relying on unstable provider indexes.
+    ///
+    /// Args:
+    ///     pair: Neutral uppercase `BASE/QUOTE` pair.
+    ///
+    /// Returns:
+    ///     Provider candle identifier for the requested pair.
+    fn hyperliquid_coin(&self, pair: &str) -> Result<String, FetchFailure> {
+        let mut cached = self
+            .hyperliquid_markets
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some((fetched_at, markets)) = cached.as_ref() {
+            if fetched_at.elapsed() < HYPERLIQUID_META_TTL {
+                return markets.get(pair).cloned().ok_or(FetchFailure::Missing);
+            }
+        }
+        let value = self.hyperliquid_info(serde_json::json!({"type": "spotMeta"}))?;
+        let markets = parse_hyperliquid_markets(&value)?;
+        let coin = markets.get(pair).cloned();
+        *cached = Some((Instant::now(), markets));
+        coin.ok_or(FetchFailure::Missing)
+    }
+
+    /// Fetch Hyperliquid candles for one dynamically discovered neutral pair.
+    ///
+    /// Args:
+    ///     pair: Neutral uppercase `BASE/QUOTE` pair.
+    ///     start_minute_utc: First eligible UTC minute.
+    ///     end_minute_utc: Latest eligible UTC minute.
+    ///
+    /// Returns:
+    ///     Provider-retained candles in the requested range.
+    fn hyperliquid(
+        &self,
+        pair: &str,
+        start_minute_utc: i64,
+        end_minute_utc: i64,
+    ) -> Result<Vec<SpotCandle>, FetchFailure> {
+        let coin = self.hyperliquid_coin(pair)?;
+        let value = self.hyperliquid_info(serde_json::json!({
+            "type": "candleSnapshot",
+            "req": {
+                "coin": coin,
+                "interval": "1m",
+                "startTime": start_minute_utc.saturating_mul(1_000),
+                "endTime": end_minute_utc.saturating_mul(1_000).saturating_add(59_999)
+            }
+        }))?;
+        parse_hyperliquid(&value, start_minute_utc, end_minute_utc)
+    }
+
+    /// Find Bybit's earliest retained candle without scanning every 1,000-minute window.
+    ///
+    /// Args:
+    ///     symbol: Uppercase spot symbol.
+    ///     start_minute_utc: First eligible UTC minute.
+    ///     end_minute_utc: Latest eligible UTC minute.
+    ///
+    /// Returns:
+    ///     Earliest retained candle in the interval.
+    fn bybit_next(
+        &self,
+        symbol: &str,
+        start_minute_utc: i64,
+        end_minute_utc: i64,
+    ) -> Result<SpotCandle, FetchFailure> {
+        let mut low = start_minute_utc;
+        let mut high = end_minute_utc;
+        let mut candidate = self
+            .bybit(symbol, low, high)?
+            .into_iter()
+            .min_by_key(|candle| candle.open_ms)
+            .ok_or(FetchFailure::Missing)?;
+        if candidate.open_ms.div_euclid(1_000) == start_minute_utc {
+            return Ok(candidate);
+        }
+        while low < high {
+            let span_minutes = high.saturating_sub(low).div_euclid(60);
+            let mid = low.saturating_add(span_minutes.div_euclid(2).saturating_mul(60));
+            match self.bybit(symbol, start_minute_utc, mid) {
+                Ok(candles) => {
+                    if let Some(found) = candles.into_iter().min_by_key(|candle| candle.open_ms) {
+                        candidate = found;
+                        high = mid;
+                    } else {
+                        low = mid.saturating_add(60);
+                    }
+                }
+                Err(FetchFailure::Missing) => low = mid.saturating_add(60),
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(candidate)
+    }
+}
+
+impl Default for HttpSpotRateSource {
+    /// Build the production public spot-rate source.
+    ///
+    /// Returns:
+    ///     Source configured for the Binance, Bybit, and Hyperliquid public spot endpoints.
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl SpotRateSource for HttpSpotRateSource {
+    /// Fetch one exact provider range without applying direct/inverse routing.
+    ///
+    /// Args:
+    ///     provider: Canonical provider identifier.
+    ///     symbol: Provider-native spot symbol.
+    ///     start_minute_utc: First requested UTC minute.
+    ///     end_minute_utc: Last requested UTC minute.
+    ///
+    /// Returns:
+    ///     Closed spot candles inside the requested inclusive range.
+    ///
+    /// Errors:
+    ///     Returns route/range absence or a transient provider/transport failure.
+    fn candles(
+        &self,
+        provider: &'static str,
+        symbol: &str,
+        start_minute_utc: i64,
+        end_minute_utc: i64,
+    ) -> Result<Vec<SpotCandle>, FetchFailure> {
+        match provider {
+            "binance_spot" => self.binance(symbol, start_minute_utc, end_minute_utc),
+            "bybit_spot" => self.bybit(symbol, start_minute_utc, end_minute_utc),
+            "hyperliquid_spot" => self.hyperliquid(symbol, start_minute_utc, end_minute_utc),
+            other => Err(FetchFailure::Transient(format!(
+                "unsupported provider {other}"
+            ))),
+        }
+    }
+
+    /// Fetch one production route's earliest retained closed candle efficiently.
+    fn next_closed_candle(
+        &self,
+        provider: &'static str,
+        symbol: &str,
+        start_minute_utc: i64,
+        end_minute_utc: i64,
+    ) -> Result<SpotCandle, FetchFailure> {
+        match provider {
+            "binance_spot" => self
+                .binance(symbol, start_minute_utc, end_minute_utc)?
+                .into_iter()
+                .min_by_key(|candle| candle.open_ms)
+                .ok_or(FetchFailure::Missing),
+            "bybit_spot" => self.bybit_next(symbol, start_minute_utc, end_minute_utc),
+            "hyperliquid_spot" => self
+                .hyperliquid(symbol, start_minute_utc, end_minute_utc)?
+                .into_iter()
+                .min_by_key(|candle| candle.open_ms)
+                .ok_or(FetchFailure::Missing),
+            other => Err(FetchFailure::Transient(format!(
+                "unsupported provider {other}"
+            ))),
+        }
+    }
+}
+
+/// Maximum candle count accepted by both canonical provider endpoints.
+const MAX_RANGE_MINUTES: usize = 1_000;
+
+/// Bound an inclusive provider request to the supported candle count.
+///
+/// Args:
+///     start_minute_utc: First requested UTC minute.
+///     end_minute_utc: Last requested UTC minute.
+///
+/// Returns:
+///     Inclusive count clamped to the shared provider limit.
+fn range_limit(start_minute_utc: i64, end_minute_utc: i64) -> usize {
+    end_minute_utc
+        .saturating_sub(start_minute_utc)
+        .div_euclid(60)
+        .saturating_add(1)
+        .clamp(1, MAX_RANGE_MINUTES as i64) as usize
+}
+
+/// Classify one ureq failure without turning service or rate-limit errors into permanent misses.
+///
+/// Args:
+///     error: HTTP client failure.
+///
+/// Returns:
+///     Missing only for client responses that prove the route is invalid; transient otherwise.
+fn classify_http_error(error: ureq::Error) -> FetchFailure {
+    match error {
+        ureq::Error::Timeout(_)
+        | ureq::Error::Io(_)
+        | ureq::Error::HostNotFound
+        | ureq::Error::ConnectionFailed => FetchFailure::Unavailable(error.to_string()),
+        _ => FetchFailure::Transient(error.to_string()),
+    }
+}
+
+/// Preserve transport failures during body reads; malformed JSON remains a data error.
+fn read_response(
+    response: ureq::http::Response<ureq::Body>,
+    provider: &str,
+) -> Result<Value, FetchFailure> {
+    let status = response.status().as_u16();
+    if matches!(status, 408 | 429 | 500..=599) {
+        return Err(FetchFailure::Unavailable(format!(
+            "{provider} HTTP {status}"
+        )));
+    }
+    let bytes = response
+        .into_body()
+        .read_to_vec()
+        .map_err(classify_http_error)?;
+    serde_json::from_slice(&bytes)
+        .map_err(|error| FetchFailure::Transient(format!("{provider} JSON: {error}")))
+}
+
+/// Classify a Binance HTTP response using its structured exchange error code.
+///
+/// Args:
+///     status: HTTP response status.
+///     value: Parsed response body.
+///
+/// Returns:
+///     Success for 2xx, route absence only for Binance's invalid-symbol code, and transient
+///     failure for every other response.
+fn classify_binance_status(status: u16, value: &Value) -> Result<(), FetchFailure> {
+    if (200..300).contains(&status) {
+        return Ok(());
+    }
+    if value.get("code").and_then(Value::as_i64) == Some(-1121) {
+        Err(FetchFailure::Missing)
+    } else {
+        Err(FetchFailure::Transient(format!("binance HTTP {status}")))
+    }
+}
+
+/// Parse Binance kline rows and retain exact one-minute candles inside the requested range.
+///
+/// Args:
+///     value: JSON response body.
+///     start_minute_utc: First requested UTC minute start in Unix seconds.
+///     end_minute_utc: Last requested UTC minute start in Unix seconds.
+///
+/// Returns:
+///     Validated candles, range absence when no exact candle remains, or a classified
+///     structural response failure.
+fn parse_binance(
+    value: &Value,
+    start_minute_utc: i64,
+    end_minute_utc: i64,
+) -> Result<Vec<SpotCandle>, FetchFailure> {
+    let rows = value
+        .as_array()
+        .ok_or_else(|| FetchFailure::Transient("binance response is not an array".to_string()))?;
+    if rows.is_empty() {
+        return Err(FetchFailure::Missing);
+    }
+    let start_ms = start_minute_utc.saturating_mul(1_000);
+    let end_ms = end_minute_utc.saturating_mul(1_000);
+    let mut candles = Vec::new();
+    for value in rows {
+        let row = value
+            .as_array()
+            .ok_or_else(|| FetchFailure::Transient("binance candle is not an array".to_string()))?;
+        let open_ms = row.first().and_then(Value::as_i64).ok_or_else(|| {
+            FetchFailure::Transient("binance candle has no integer open time".to_string())
+        })?;
+        if open_ms < start_ms || open_ms > end_ms || open_ms.rem_euclid(60_000) != 0 {
+            continue;
+        }
+        let open = row
+            .get(1)
+            .and_then(Value::as_str)
+            .and_then(|value| value.parse::<f64>().ok())
+            .ok_or_else(|| {
+                FetchFailure::Transient("binance candle has no numeric open".to_string())
+            })?;
+        let close = row
+            .get(4)
+            .and_then(Value::as_str)
+            .and_then(|value| value.parse::<f64>().ok())
+            .ok_or_else(|| {
+                FetchFailure::Transient("binance candle has no numeric close".to_string())
+            })?;
+        let close_ms = row.get(6).and_then(Value::as_i64).ok_or_else(|| {
+            FetchFailure::Transient("binance candle has no integer close time".to_string())
+        })?;
+        if close_ms != open_ms.saturating_add(59_999) {
+            // A duration outlier cannot price this minute, but valid sibling rows and canonical
+            // fallback routes must remain usable instead of stalling the whole reconciliation.
+            continue;
+        }
+        candles.push(SpotCandle {
+            open_ms,
+            close_ms,
+            open,
+            close,
+        });
+    }
+    if candles.is_empty() {
+        Err(FetchFailure::Missing)
+    } else {
+        Ok(candles)
+    }
+}
+
+/// Parse Bybit kline rows and retain exact minutes inside the requested range.
+///
+/// Args:
+///     value: JSON response body.
+///     start_minute_utc: First requested UTC minute start in Unix seconds.
+///     end_minute_utc: Last requested UTC minute start in Unix seconds.
+///
+/// Returns:
+///     Validated candles or classified response failure.
+fn parse_bybit(
+    value: &Value,
+    start_minute_utc: i64,
+    end_minute_utc: i64,
+) -> Result<Vec<SpotCandle>, FetchFailure> {
+    let code = value
+        .get("retCode")
+        .and_then(Value::as_i64)
+        .ok_or_else(|| {
+            FetchFailure::Transient("bybit response has no integer retCode".to_string())
+        })?;
+    if code != 0 {
+        let message = value.get("retMsg").and_then(Value::as_str).map(str::trim);
+        return if code == 10029 || (code == 10001 && message == Some("Not supported symbols")) {
+            Err(FetchFailure::Missing)
+        } else {
+            let detail = message.filter(|message| !message.is_empty()).map_or_else(
+                || format!("bybit retCode {code}: missing retMsg"),
+                |message| format!("bybit retCode {code}: {message}"),
+            );
+            Err(FetchFailure::Transient(detail))
+        };
+    }
+    let rows = value
+        .pointer("/result/list")
+        .and_then(Value::as_array)
+        .ok_or_else(|| FetchFailure::Transient("bybit result.list is not an array".to_string()))?;
+    if rows.is_empty() {
+        return Err(FetchFailure::Missing);
+    }
+    let start_ms = start_minute_utc.saturating_mul(1_000);
+    let end_ms = end_minute_utc.saturating_mul(1_000);
+    let mut candles = Vec::new();
+    for value in rows {
+        let row = value
+            .as_array()
+            .ok_or_else(|| FetchFailure::Transient("bybit candle is not an array".to_string()))?;
+        let open_ms = row
+            .first()
+            .and_then(Value::as_str)
+            .and_then(|value| value.parse::<i64>().ok())
+            .ok_or_else(|| {
+                FetchFailure::Transient("bybit candle has no integer open time".to_string())
+            })?;
+        if open_ms < start_ms || open_ms > end_ms || open_ms.rem_euclid(60_000) != 0 {
+            continue;
+        }
+        let open = row
+            .get(1)
+            .and_then(Value::as_str)
+            .and_then(|value| value.parse::<f64>().ok())
+            .ok_or_else(|| {
+                FetchFailure::Transient("bybit candle has no numeric open".to_string())
+            })?;
+        let close = row
+            .get(4)
+            .and_then(Value::as_str)
+            .and_then(|value| value.parse::<f64>().ok())
+            .ok_or_else(|| {
+                FetchFailure::Transient("bybit candle has no numeric close".to_string())
+            })?;
+        candles.push(SpotCandle {
+            open_ms,
+            close_ms: open_ms.saturating_add(59_999),
+            open,
+            close,
+        });
+    }
+    if candles.is_empty() {
+        Err(FetchFailure::Missing)
+    } else {
+        Ok(candles)
+    }
+}
+
+/// Parse Hyperliquid spot metadata into neutral pair identifiers.
+///
+/// Args:
+///     value: `spotMeta` response body.
+///
+/// Returns:
+///     Neutral `BASE/QUOTE` pairs mapped to dynamic `@universe-index` identifiers.
+fn parse_hyperliquid_markets(value: &Value) -> Result<BTreeMap<String, String>, FetchFailure> {
+    let tokens = value
+        .get("tokens")
+        .and_then(Value::as_array)
+        .ok_or_else(|| FetchFailure::Transient("hyperliquid spotMeta has no tokens".to_string()))?;
+    let mut names = BTreeMap::new();
+    for token in tokens {
+        let index = token.get("index").and_then(Value::as_u64).ok_or_else(|| {
+            FetchFailure::Transient("hyperliquid spotMeta token has no index".to_string())
+        })?;
+        let name = token.get("name").and_then(Value::as_str).ok_or_else(|| {
+            FetchFailure::Transient("hyperliquid spotMeta token has no name".to_string())
+        })?;
+        if names.insert(index, name.to_string()).is_some() {
+            return Err(FetchFailure::Transient(format!(
+                "hyperliquid spotMeta repeats token index {index}"
+            )));
+        }
+    }
+    let universe = value
+        .get("universe")
+        .and_then(Value::as_array)
+        .ok_or_else(|| {
+            FetchFailure::Transient("hyperliquid spotMeta has no universe".to_string())
+        })?;
+    let mut markets = BTreeMap::new();
+    for market in universe {
+        let pair = market
+            .get("tokens")
+            .and_then(Value::as_array)
+            .filter(|pair| pair.len() == 2)
+            .ok_or_else(|| {
+                FetchFailure::Transient("hyperliquid spotMeta market has no token pair".to_string())
+            })?;
+        let base = pair[0].as_u64().and_then(|index| names.get(&index));
+        let quote = pair[1].as_u64().and_then(|index| names.get(&index));
+        let index = market.get("index").and_then(Value::as_u64);
+        let (Some(base), Some(quote), Some(index)) = (base, quote, index) else {
+            return Err(FetchFailure::Transient(
+                "hyperliquid spotMeta market references an invalid token".to_string(),
+            ));
+        };
+        let pair = format!("{base}/{quote}");
+        if markets.insert(pair.clone(), format!("@{index}")).is_some() {
+            return Err(FetchFailure::Transient(format!(
+                "hyperliquid spotMeta repeats pair {pair}"
+            )));
+        }
+    }
+    Ok(markets)
+}
+
+/// Parse Hyperliquid candle objects retained inside one requested range.
+///
+/// Args:
+///     value: `candleSnapshot` response body.
+///     start_minute_utc: First eligible UTC minute.
+///     end_minute_utc: Last eligible UTC minute.
+///
+/// Returns:
+///     Valid one-minute candles, or range absence when none remain.
+fn parse_hyperliquid(
+    value: &Value,
+    start_minute_utc: i64,
+    end_minute_utc: i64,
+) -> Result<Vec<SpotCandle>, FetchFailure> {
+    let rows = value.as_array().ok_or_else(|| {
+        FetchFailure::Transient("hyperliquid candle response is not an array".to_string())
+    })?;
+    let start_ms = start_minute_utc.saturating_mul(1_000);
+    let end_ms = end_minute_utc.saturating_mul(1_000);
+    let mut candles = Vec::new();
+    for row in rows {
+        let open_ms = row.get("t").and_then(Value::as_i64).ok_or_else(|| {
+            FetchFailure::Transient("hyperliquid candle has no integer open time".to_string())
+        })?;
+        if open_ms < start_ms || open_ms > end_ms || open_ms.rem_euclid(60_000) != 0 {
+            continue;
+        }
+        let close_ms = row.get("T").and_then(Value::as_i64).ok_or_else(|| {
+            FetchFailure::Transient("hyperliquid candle has no integer close time".to_string())
+        })?;
+        if close_ms != open_ms.saturating_add(59_999) {
+            continue;
+        }
+        let parse_price = |field: &str| {
+            row.get(field)
+                .and_then(Value::as_str)
+                .and_then(|price| price.parse::<f64>().ok())
+                .ok_or_else(|| {
+                    FetchFailure::Transient(format!("hyperliquid candle has no numeric {field}"))
+                })
+        };
+        candles.push(SpotCandle {
+            open_ms,
+            close_ms,
+            open: parse_price("o")?,
+            close: parse_price("c")?,
+        });
+    }
+    if candles.is_empty() {
+        Err(FetchFailure::Missing)
+    } else {
+        Ok(candles)
+    }
+}

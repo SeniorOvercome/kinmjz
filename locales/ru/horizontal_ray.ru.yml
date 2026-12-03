@@ -1,0 +1,5 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+_version: 1
+alerts.fig.horizontal_ray: "Горизонтальный луч"
+hotkeys.draw_horizontal_ray: "Горизонтальный луч"
+hotkeys.draw_horizontal_ray_hint: "Один клик задаёт начало и цену луча, направленного вправо. Повторное нажатие выключает инструмент."

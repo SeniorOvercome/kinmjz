@@ -1,0 +1,129 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Hotkeys, grouped. `combo` is a literal key combination and is never translated;
+# only the action description is.
+# Edited by hand; rendered into docs/tour/index.html by `make tour`.
+
+_schema: tour.hotkeys.v1
+groups:
+- caption: {locale: hotkeys.group.presets}
+  rows:
+  - combo: F1 … F6
+    action:
+      ru: Выбрать размер ручного ордера B1–B6
+      en: Select manual order size B1–B6
+  - combo: Shift+F7 … Shift+F12
+    action:
+      ru: Выбрать фиксированный тейк-профит S1–S6
+      en: Select fixed take profit S1–S6
+- caption: {locale: hotkeys.group.trading}
+  rows:
+  - combo: Alt+1
+    action: {locale: hotkeys.cmd.new_long}
+  - combo: Alt+3
+    action: {locale: hotkeys.cmd.new_short}
+  - combo: Alt+Z
+    action: {locale: hotkeys.cancel_buy_hint}
+  - combo: Alt+A
+    action: {locale: hotkeys.cancel_all_buys_hint}
+  - combo: Alt+5
+    action: {locale: hotkeys.cmd.panic_sell_one}
+  - combo: Alt+6
+    action: {locale: hotkeys.cmd.panic_sell}
+  - combo: Alt+E
+    action: {locale: hotkeys.cmd.join_sells}
+  - combo: Alt+C
+    action: {locale: hotkeys.cmd.split_order, args: {n: 3}}
+  - combo: Ctrl+X
+    action: {locale: hotkeys.cmd.split_order_x}
+  - combo: Ctrl+S
+    action: {locale: hotkeys.cmd.sells_to_rect}
+- caption: {locale: hotkeys.group.order_move}
+  rows:
+  - combo: Shift+↑ / Shift+↓
+    action:
+      ru: Сдвинуть цены входа по монете на ±1%
+      en: Shift entry prices for this coin by ±1%
+  - combo: Alt+↑ / Alt+↓
+    action:
+      ru: Сдвинуть цены выхода по монете на ±1%
+      en: Shift exit prices for this coin by ±1%
+- caption:
+    ru: График и фигуры
+    en: Chart and figures
+  rows:
+  - combo: Alt+F
+    action: {locale: hotkeys.cmd.switch_charts}
+  - combo: Ctrl+Q / Ctrl+W
+    action:
+      ru: Расширить или сузить диапазон цен
+      en: Widen or narrow the price range
+  - combo: Ctrl+→
+    action: {locale: hotkeys.cmd.center_chart}
+  - combo: Space
+    action: {locale: hotkeys.cmd.toggle_live}
+  - combo: Ctrl+H
+    action:
+      ru: Горизонтальная линия
+      en: Draw horizontal line
+  - combo: Ctrl+L
+    action:
+      ru: Отрезок
+      en: Draw segment
+  - combo: Ctrl+T
+    action:
+      ru: Треугольник
+      en: Draw triangle
+  - combo: Ctrl+K
+    action: {locale: hotkeys.cmd.draw_channel}
+  - combo: Alt+D
+    action:
+      ru: Следующий инструмент рисования, режим не выключается
+      en: Next drawing tool, the mode stays on
+  - combo: Ctrl+B
+    action:
+      ru: Включить или выключить алерт на выделенной фигуре
+      en: Toggle the alert on the selected figure
+  - combo: Ctrl+Z
+    action:
+      ru: Удалить последнюю нарисованную фигуру на графике под курсором
+      en: Delete the last figure drawn on the chart under the pointer
+  - combo: Ctrl+F10
+    action:
+      ru: Скопировать график в буфер — Windows и macOS 14.4+, на диск ничего не пишется
+      en: Copy the chart to the clipboard — Windows and macOS 14.4+, nothing is written to disk
+- caption:
+    ru: Встроенные, не переназначаются
+    en: Built-in, not rebindable
+  rows:
+  - combo: Wheel
+    action:
+      ru: Зум по времени
+      en: Zoom by time
+  - combo: Ctrl+Shift+Wheel
+    action:
+      ru: Супер-зум по времени до 0,6 секунды
+      en: Super zoom by time down to 0.6 seconds
+  - combo: Shift+Wheel / Alt+Wheel
+    action:
+      ru: Прокрутка графика влево-вправо
+      en: Pan the chart left and right
+  - combo: Shift+Middle click
+    action:
+      ru: Синхронизировать масштаб по времени со всеми графиками окна
+      en: Sync the time scale across every chart in the window
+  - combo: Escape
+    action:
+      ru: Закрыть активный график Main. В режиме «Продажа в зону» первое нажатие только выключает этот режим.
+      en: Close the active Main chart. In Sells to zone mode the first press only leaves that mode.
+  - combo: Shift+Escape
+    action:
+      ru: Закрыть все графики Main во всех группах. В режиме «Продажа в зону» первое нажатие только выключает этот режим.
+      en: Close every Main chart in every group. In Sells to zone mode the first press only leaves that mode.
+  - combo: Tab / Delete
+    action:
+      ru: Отменить ордер на вход под курсором. Удерживайте клавишу и проводите мышью по линиям, чтобы снять несколько входов. При стандартной привязке Delete сперва удаляет фигуру под курсором, затем по приоритету идут вход под курсором и выделенная фигура.
+      en: Cancel the entry order under the pointer. Hold and sweep across lines to cancel several entries. With its default binding, Delete prioritizes the figure under the pointer, then the entry under it, then the selected figure.
+  - combo: Ctrl+Shift+F10
+    action:
+      ru: Вернуть все окна на экран
+      en: Reset every window position onscreen

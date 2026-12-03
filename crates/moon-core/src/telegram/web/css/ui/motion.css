@@ -1,0 +1,74 @@
+/* Tab slides and the pull-to-refresh disc.
+   Loaded in the order index.html lists (assets.rs ASSETS): equal rules in a later sheet win,
+   so a rule moves to another sheet only if no earlier rule it could meet changes order. */
+
+/* A tab change slides the new pane in from the side the user moved toward. */
+section.enter-right {
+    animation: pane-in-right 0.18s ease-out;
+}
+
+section.enter-left {
+    animation: pane-in-left 0.18s ease-out;
+}
+
+@keyframes pane-in-right {
+    from { opacity: 0.4; transform: translateX(var(--sp-4-5)); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pane-in-left {
+    from { opacity: 0.4; transform: translateX(calc(-1 * var(--sp-4-5))); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Pull-to-refresh disc: rises from under the header while the list is pulled down. */
+.pull-refresh {
+    position: fixed;
+    top: var(--header-h, 52px);
+    left: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(40 * var(--px));
+    height: calc(40 * var(--px));
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--hint);
+    box-shadow: 0 2px 8px var(--shadow-soft);
+    opacity: 0;
+    transform: translate(-50%, calc(-44 * var(--px)));
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.pull-refresh.pulling {
+    transition: none;
+}
+
+.pull-refresh.spinning {
+    transform: translate(-50%, var(--sp-2));
+    opacity: 1;
+}
+
+.pull-refresh.spinning svg {
+    animation: spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pull-refresh.spinning svg {
+        animation: none;
+    }
+}
+
+.pull-refresh.armed,
+.pull-refresh.spinning {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.pull-refresh svg {
+    width: calc(22 * var(--px));
+    height: calc(22 * var(--px));
+}

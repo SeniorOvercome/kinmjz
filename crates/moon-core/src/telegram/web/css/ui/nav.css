@@ -1,0 +1,70 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+/* The bottom bar.
+   Loaded in the order index.html lists (assets.rs ASSETS): equal rules in a later sheet win,
+   so a rule moves to another sheet only if no earlier rule it could meet changes order. */
+
+#app-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding-left: var(--inset-left);
+    padding-right: var(--inset-right);
+    padding-bottom: var(--inset-bottom);
+}
+
+#app-nav button {
+    flex: 1 1 0;
+    min-height: calc(58 * var(--px));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-0-5);
+    padding: var(--sp-1) var(--nav-pad-x);
+    color: var(--hint);
+}
+
+#app-nav button.active {
+    color: var(--accent);
+}
+
+/* The active tab's icon sits on a tinted pill, as a phone's own bottom bar marks it. */
+.nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(var(--nav-pill-width), 100%);
+    height: calc(30 * var(--px));
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+}
+
+#app-nav button.active .nav-icon {
+    background: var(--nav-active-fill);
+}
+
+#app-nav svg {
+    display: block;
+    width: calc(24 * var(--px));
+    height: calc(24 * var(--px));
+}
+
+.nav-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: var(--fs-nav);
+    letter-spacing: var(--nav-tracking);
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.nav-label.compact {
+    font-size: var(--fs-nav-compact);
+}

@@ -1,0 +1,77 @@
+# A core on this computer: its card in Settings, questions and failures.
+_version: 1
+
+# --- Names a new core gets ---
+local_core.name_demo: "Демо"
+
+# --- The core card ---
+local_core.here: "На этом компьютере"
+local_core.here_hint: "Работает службой этого компьютера."
+local_core.state.running: "Работает"
+local_core.state.stopped: "Не запущено"
+local_core.state.silent: "Запущено, ещё не отвечает"
+local_core.state.starting: "Запускаем…"
+local_core.state.stopping: "Останавливаем…"
+local_core.state.restarting: "Перезапускаем…"
+local_core.state.removing: "Удаляем ядро…"
+local_core.start: "Запустить"
+local_core.stop: "Остановить…"
+
+# --- Questions before a stop and a removal ---
+local_core.ask_stop.title: "Остановить ядро «%{name}»?"
+local_core.ask_stop.body: "Ядро отменит заявки на вход и закроется. Стратегии не будут работать, пока вы не запустите его снова или не перезагрузите компьютер."
+local_core.ask_stop.confirm: "Остановить"
+local_core.ask_remove.body: "Ядро «%{name}» остановится и удалится с этого компьютера вместе с настройками, ключами биржи и историей сделок. Вернуть их нельзя. Отчёты в терминале останутся."
+local_core.holds.positions: "Открытых позиций: %{n} (%{coins}). Без ядра за ними никто не следит."
+local_core.holds.orders: "Активных заявок: %{n}."
+local_core.holds.unknown: "Терминал не подключён к ядру и не видит, есть ли у него позиции и заявки."
+
+# --- A core moved to a server, which must not start with the computer ---
+local_core.left.autostart: "Ядро в %{folder} всё ещё запускается вместе с компьютером: %{reason}"
+
+# --- What did not work, and what to do next ---
+local_core.failed.start: "Ядро не запущено"
+local_core.failed.stop: "Ядро не остановлено"
+local_core.failed.remove: "Ядро не удалено"
+local_core.failed.stops: "Настройка не изменена"
+local_core.error.unsupported: "Ядро на этот компьютер ставится только в Windows и Linux."
+local_core.error.declined: "Разрешение администратора не получено, ничего не изменено."
+local_core.error.no_prompt: "В этом сеансе нет программы, которая спросит пароль администратора (агента polkit). Сделайте это из сеанса рабочего стола."
+local_core.unfit.processor: "Ядру Moonbot для Linux нужен процессор x86-64, а у этого компьютера %{found}."
+local_core.unfit.glibc: "Ядру Moonbot для Linux нужна glibc 2.38 или новее (Ubuntu 24.04, Debian 13 и новее), а здесь %{found}."
+local_core.unfit.no_glibc: "Ядру Moonbot для Linux нужна glibc 2.38 или новее (Ubuntu 24.04, Debian 13 и новее), а в этой системе glibc нет."
+local_core.unfit.no_systemd: "Ядро Moonbot для Linux работает службой systemd, как на сервере, а в этой системе systemd нет."
+local_core.unfit.no_pkexec: "Установка спрашивает пароль администратора через pkexec, а в этой системе его нет. Установите пакет polkit."
+local_core.error.download: "Ядро не скачалось. Проверьте интернет и попробуйте снова. (%{reason})"
+local_core.error.package: "Файл ядра повреждён. Попробуйте снова; если не поможет, обновите терминал."
+local_core.error.disk_full: "На диске нет места. Освободите место и попробуйте снова."
+local_core.error.blocked: "Антивирус или защита Windows не пропустили MoonBot.exe. Разрешите его там и попробуйте снова."
+local_core.error.blocked_linux: "Программы ядра MoonBot нет или её нельзя запускать из этой папки. Удалите ядро и поставьте его снова."
+local_core.error.no_port: "Нет свободного порта для ядра (UDP 5101–5199). Закройте лишние программы и попробуйте снова."
+local_core.error.port_taken: "Порт %{port} занимает другая программа. Попробуйте снова: ядро возьмёт другой порт."
+local_core.error.config: "Ядро не смогло открыть свои настройки и закрылось. Удалите его и поставьте заново."
+local_core.error.exited: "Ядро закрылось сразу после запуска (код %{code}). Попробуйте снова; если не поможет, удалите его и поставьте заново."
+local_core.error.not_listening: "Ядро запущено, но ещё не отвечает. Подождите минуту и попробуйте снова."
+local_core.error.still_running: "Ядро ещё завершает работу. Подождите минуту и попробуйте снова."
+local_core.error.out_of_reach: "Это ядро установил другой пользователь этого компьютера, терминалу нельзя его запускать и останавливать. Сделайте это от имени того пользователя."
+local_core.error.bad_key: "Ключ ядра в настройках не читается. Удалите ядро и поставьте заново."
+local_core.error.refused: "Windows не дала это сделать: %{reason} Попробуйте снова."
+local_core.error.refused_linux: "Linux не дал это сделать: %{reason} Попробуйте снова."
+local_core.error.not_saved: "Настройки терминала не сохранились: %{reason}. Попробуйте снова."
+local_core.error.unsigned: "Установщик в скачанном пакете не подписан Moonbot, поэтому он не запускался. Попробуйте позже."
+local_core.error.port_taken_windows: "Порт %{port}, на котором работает это ядро, занят другой программой. Закройте её и запустите ядро снова."
+local_core.error.setup_rights: "Установщик не получил прав администратора, ядро не установлено. Войдите как администратор и попробуйте снова."
+local_core.error.setup_taken: "Папка ядра в Program Files уже есть, ядро не установлено. Если она осталась от удалённого ядра, удалите её и попробуйте снова."
+local_core.error.setup_args: "Установщик не принял запрос терминала. Обновите терминал и попробуйте снова."
+local_core.error.setup_failed: "Установщик не смог установить ядро. Попробуйте снова; если не поможет, обновите терминал."
+local_core.error.setup_code: "Установщик остановился с кодом %{code}. Попробуйте снова."
+
+# --- Lines of the Windows install ---
+local_core.line.uac: "Windows спросит разрешение администратора на установку ядра."
+local_core.line.continued: "Найдено ядро, установленное раньше на порт %{port}: его настройка продолжается."
+
+# --- The tray icon, while a core on this computer runs ---
+local_core.tray.open: "Открыть МТ"
+local_core.tray.start: "Запустить «%{name}»"
+local_core.tray.stop: "Остановить «%{name}»…"
+local_core.tray.quit: "Выйти"
